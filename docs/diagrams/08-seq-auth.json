@@ -1,0 +1,94 @@
+{
+  "participants": [
+    "Customer",
+    "Gateway",
+    "Auth",
+    "auth_db"
+  ],
+  "messages": [
+    [
+      "Customer",
+      "Gateway",
+      "POST /auth/login",
+      "call"
+    ],
+    [
+      "Gateway",
+      "Auth",
+      "Forward credentials",
+      "call"
+    ],
+    [
+      "Auth",
+      "auth_db",
+      "SELECT user by email",
+      "call"
+    ],
+    [
+      "auth_db",
+      "Auth",
+      "User + password_hash",
+      "return"
+    ],
+    [
+      "Auth",
+      "Auth",
+      "Verify bcrypt; sign JWT HS256",
+      "call"
+    ],
+    [
+      "Auth",
+      "Gateway",
+      "200 access_token",
+      "return"
+    ],
+    [
+      "Gateway",
+      "Customer",
+      "200 access_token",
+      "return"
+    ],
+    [
+      "Customer",
+      "Gateway",
+      "GET /auth/me + Bearer JWT",
+      "call"
+    ],
+    [
+      "Gateway",
+      "Gateway",
+      "Validate JWT; replace identity headers",
+      "call"
+    ],
+    [
+      "Gateway",
+      "Auth",
+      "GET /auth/me + trusted identity",
+      "call"
+    ],
+    [
+      "Auth",
+      "auth_db",
+      "Find user by ID",
+      "call"
+    ],
+    [
+      "auth_db",
+      "Auth",
+      "User",
+      "return"
+    ],
+    [
+      "Auth",
+      "Gateway",
+      "200 UserOut",
+      "return"
+    ],
+    [
+      "Gateway",
+      "Customer",
+      "200 profile",
+      "return"
+    ]
+  ]
+}

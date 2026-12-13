@@ -1,0 +1,8 @@
+digraph G {
+graph [rankdir=LR, bgcolor="white", pad="0.25", nodesep="0.35", ranksep="0.6", fontname="DejaVu Sans", splines=polyline];
+node [shape=box,style="rounded,filled",fillcolor="#dbeafe",color="#173653",fontname="DejaVu Sans",fontsize=11,margin="0.15,0.09"];
+edge [color="#52738e",fontcolor="#20374d",fontname="DejaVu Sans",fontsize=9,arrowsize=.7];
+node [shape=plain];
+users [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#173653" BGCOLOR="white"><TR><TD BGCOLOR="#dbeafe"><B>users</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">PK id : BIGINT</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">UQ email : VARCHAR(255)</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">password_hash : VARCHAR(255)</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">full_name : VARCHAR(100)</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">role : VARCHAR(20) [CHECK]</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">created_at : TIMESTAMPTZ</TD></TR></TABLE>>];
+
+}

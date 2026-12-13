@@ -1,0 +1,9 @@
+digraph G {
+graph [rankdir=LR, bgcolor="white", pad="0.25", nodesep="0.35", ranksep="0.6", fontname="DejaVu Sans", splines=polyline];
+node [shape=box,style="rounded,filled",fillcolor="#dbeafe",color="#173653",fontname="DejaVu Sans",fontsize=11,margin="0.15,0.09"];
+edge [color="#52738e",fontcolor="#20374d",fontname="DejaVu Sans",fontsize=9,arrowsize=.7];
+node [shape=plain];
+restaurants [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#173653" BGCOLOR="white"><TR><TD BGCOLOR="#dbeafe"><B>restaurants</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">PK id : BIGINT</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">name : VARCHAR(150)</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">address : VARCHAR(255)</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">phone : VARCHAR(20) ?</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">is_active : BOOLEAN</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">created_at : TIMESTAMPTZ</TD></TR></TABLE>>];
+menu_items [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#173653" BGCOLOR="white"><TR><TD BGCOLOR="#dbeafe"><B>menu_items</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">PK id : BIGINT</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">FK restaurant_id : BIGINT [IDX]</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">name : VARCHAR(150)</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">description : TEXT ?</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">price : INTEGER [CHECK &gt; 0]</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">is_available : BOOLEAN</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">created_at : TIMESTAMPTZ</TD></TR></TABLE>>];
+restaurants -> menu_items [label="1 : 0..*",arrowhead=crow];
+}

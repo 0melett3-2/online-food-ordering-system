@@ -1,0 +1,6 @@
+digraph G {
+graph [rankdir=LR, bgcolor="white", pad="0.25", nodesep="0.35", ranksep="0.6", fontname="DejaVu Sans", splines=polyline];
+node [shape=box,style="rounded,filled",fillcolor="#dbeafe",color="#173653",fontname="DejaVu Sans",fontsize=11,margin="0.15,0.09"];
+edge [color="#52738e",fontcolor="#20374d",fontname="DejaVu Sans",fontsize=9,arrowsize=.7];
+start [shape=point,width=.15,fillcolor="#173653"]; c [label="CREATED"]; p [label="PICKING_UP"]; d [label="DELIVERING"]; f [label="DELIVERED",shape=doublecircle,fillcolor="#dff3eb"]; start -> c; c -> p [label="admin"]; p -> d [label="admin / notify Order"]; d -> f [label="admin / notify Order"]; d -> d [style=dashed,label="resync only"]; f -> f [style=dashed,label="resync only"];
+}

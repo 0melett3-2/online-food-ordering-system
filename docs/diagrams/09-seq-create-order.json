@@ -1,0 +1,103 @@
+{
+  "participants": [
+    "Customer",
+    "Gateway",
+    "Order",
+    "Restaurant",
+    "Delivery",
+    "Payment",
+    "Stripe"
+  ],
+  "messages": [
+    [
+      "Customer",
+      "Gateway",
+      "POST /orders + JWT",
+      "call"
+    ],
+    [
+      "Gateway",
+      "Order",
+      "Validate JWT; forward",
+      "call"
+    ],
+    [
+      "Order",
+      "Restaurant",
+      "POST /internal/menu-items/lookup",
+      "call"
+    ],
+    [
+      "Restaurant",
+      "Order",
+      "Names, prices, availability",
+      "return"
+    ],
+    [
+      "Order",
+      "Delivery",
+      "POST /internal/shipping-fee",
+      "call"
+    ],
+    [
+      "Delivery",
+      "Order",
+      "Distance and fee",
+      "return"
+    ],
+    [
+      "Order",
+      "Order",
+      "Commit PENDING + item snapshots",
+      "call"
+    ],
+    [
+      "Order",
+      "Payment",
+      "POST /internal/payments",
+      "call"
+    ],
+    [
+      "Payment",
+      "Payment",
+      "Reserve + commit; reacquire lock",
+      "call"
+    ],
+    [
+      "Payment",
+      "Stripe",
+      "Create Checkout Session",
+      "call"
+    ],
+    [
+      "Stripe",
+      "Payment",
+      "Session ID / checkout URL",
+      "return"
+    ],
+    [
+      "Payment",
+      "Order",
+      "Payment ID / checkout URL",
+      "return"
+    ],
+    [
+      "Order",
+      "Order",
+      "Commit current_payment_id",
+      "call"
+    ],
+    [
+      "Order",
+      "Gateway",
+      "201 OrderOut",
+      "return"
+    ],
+    [
+      "Gateway",
+      "Customer",
+      "201 PENDING + checkout_url",
+      "return"
+    ]
+  ]
+}

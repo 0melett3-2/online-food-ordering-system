@@ -1,0 +1,96 @@
+{
+  "participants": [
+    "Customer",
+    "Stripe",
+    "Gateway",
+    "Payment",
+    "Order",
+    "Delivery"
+  ],
+  "messages": [
+    [
+      "Customer",
+      "Stripe",
+      "Open checkout URL; test card",
+      "call"
+    ],
+    [
+      "Stripe",
+      "Gateway",
+      "POST /payments/webhook/stripe",
+      "call"
+    ],
+    [
+      "Gateway",
+      "Payment",
+      "Raw body + Stripe-Signature",
+      "call"
+    ],
+    [
+      "Payment",
+      "Payment",
+      "Verify signature, identity, amount",
+      "call"
+    ],
+    [
+      "Payment",
+      "Payment",
+      "Lock; store SUCCEEDED + event; commit",
+      "call"
+    ],
+    [
+      "Payment",
+      "Order",
+      "PATCH /internal/orders/{id}/payment-status",
+      "call"
+    ],
+    [
+      "Order",
+      "Order",
+      "Row lock; commit PAID",
+      "call"
+    ],
+    [
+      "Order",
+      "Payment",
+      "200 updated",
+      "return"
+    ],
+    [
+      "Order",
+      "Delivery",
+      "Background: POST /internal/shipments",
+      "call"
+    ],
+    [
+      "Delivery",
+      "Order",
+      "201 CREATED / 200 existing",
+      "return"
+    ],
+    [
+      "Payment",
+      "Payment",
+      "Mark event processed; commit",
+      "call"
+    ],
+    [
+      "Payment",
+      "Gateway",
+      "200 processed",
+      "return"
+    ],
+    [
+      "Gateway",
+      "Stripe",
+      "200 OK",
+      "return"
+    ],
+    [
+      "Stripe",
+      "Customer",
+      "Redirect to /payments/return",
+      "return"
+    ]
+  ]
+}

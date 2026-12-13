@@ -1,0 +1,161 @@
+{
+  "participants": [
+    "Admin",
+    "Gateway",
+    "Delivery",
+    "Order",
+    "Customer"
+  ],
+  "messages": [
+    [
+      "Admin",
+      "Gateway",
+      "PATCH /shipments/{id}/status: PICKING_UP",
+      "call"
+    ],
+    [
+      "Gateway",
+      "Delivery",
+      "Admin authorization",
+      "call"
+    ],
+    [
+      "Delivery",
+      "Delivery",
+      "Lock; update + event; commit",
+      "call"
+    ],
+    [
+      "Delivery",
+      "Gateway",
+      "200 NOT_REQUIRED",
+      "return"
+    ],
+    [
+      "Gateway",
+      "Admin",
+      "200 PICKING_UP",
+      "return"
+    ],
+    [
+      "Admin",
+      "Gateway",
+      "PATCH status: DELIVERING",
+      "call"
+    ],
+    [
+      "Gateway",
+      "Delivery",
+      "Forward",
+      "call"
+    ],
+    [
+      "Delivery",
+      "Delivery",
+      "Commit DELIVERING + event",
+      "call"
+    ],
+    [
+      "Delivery",
+      "Order",
+      "PATCH delivery-status DELIVERING",
+      "call"
+    ],
+    [
+      "Order",
+      "Delivery",
+      "200 updated",
+      "return"
+    ],
+    [
+      "Delivery",
+      "Gateway",
+      "200 order_sync OK",
+      "return"
+    ],
+    [
+      "Gateway",
+      "Admin",
+      "200 DELIVERING",
+      "return"
+    ],
+    [
+      "Admin",
+      "Gateway",
+      "PATCH status: DELIVERED",
+      "call"
+    ],
+    [
+      "Gateway",
+      "Delivery",
+      "Forward",
+      "call"
+    ],
+    [
+      "Delivery",
+      "Delivery",
+      "Commit DELIVERED + event",
+      "call"
+    ],
+    [
+      "Delivery",
+      "Order",
+      "PATCH delivery-status DELIVERED",
+      "call"
+    ],
+    [
+      "Order",
+      "Delivery",
+      "200 COMPLETED",
+      "return"
+    ],
+    [
+      "Delivery",
+      "Gateway",
+      "200 order_sync OK",
+      "return"
+    ],
+    [
+      "Gateway",
+      "Admin",
+      "200 DELIVERED",
+      "return"
+    ],
+    [
+      "Customer",
+      "Gateway",
+      "GET /orders/{id}/tracking",
+      "call"
+    ],
+    [
+      "Gateway",
+      "Order",
+      "Forward owner request",
+      "call"
+    ],
+    [
+      "Order",
+      "Delivery",
+      "GET /internal/shipments/order/{id}",
+      "call"
+    ],
+    [
+      "Delivery",
+      "Order",
+      "Shipment + history",
+      "return"
+    ],
+    [
+      "Order",
+      "Gateway",
+      "200 COMPLETED + DELIVERED",
+      "return"
+    ],
+    [
+      "Gateway",
+      "Customer",
+      "200 tracking",
+      "return"
+    ]
+  ]
+}

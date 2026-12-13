@@ -1,0 +1,9 @@
+digraph G {
+graph [rankdir=LR, bgcolor="white", pad="0.25", nodesep="0.35", ranksep="0.6", fontname="DejaVu Sans", splines=polyline];
+node [shape=box,style="rounded,filled",fillcolor="#dbeafe",color="#173653",fontname="DejaVu Sans",fontsize=11,margin="0.15,0.09"];
+edge [color="#52738e",fontcolor="#20374d",fontname="DejaVu Sans",fontsize=9,arrowsize=.7];
+node [shape=plain];
+shipments [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#173653" BGCOLOR="white"><TR><TD BGCOLOR="#dbeafe"><B>shipments</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">PK id : BIGINT</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">UQ / REF order_id : BIGINT</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">address : VARCHAR(255)</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">distance_km : INTEGER</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">shipping_fee : INTEGER</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">status : VARCHAR(20) [IDX]</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">created_at : TIMESTAMPTZ</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">updated_at : TIMESTAMPTZ</TD></TR></TABLE>>];
+shipment_events [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#173653" BGCOLOR="white"><TR><TD BGCOLOR="#dbeafe"><B>shipment_events</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">PK id : BIGINT</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">FK shipment_id : BIGINT [IDX]</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">status : VARCHAR(20)</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">note : VARCHAR(255) ?</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">created_at : TIMESTAMPTZ</TD></TR></TABLE>>];
+shipments -> shipment_events [label="1 : 0..*\nON DELETE CASCADE",arrowhead=crow];
+}

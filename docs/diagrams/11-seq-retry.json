@@ -1,0 +1,125 @@
+{
+  "participants": [
+    "Stripe",
+    "Gateway",
+    "Payment",
+    "Order",
+    "Customer"
+  ],
+  "messages": [
+    [
+      "Stripe",
+      "Gateway",
+      "checkout.session.expired",
+      "call"
+    ],
+    [
+      "Gateway",
+      "Payment",
+      "Forward signed webhook",
+      "call"
+    ],
+    [
+      "Payment",
+      "Payment",
+      "PENDING -> FAILED; commit",
+      "call"
+    ],
+    [
+      "Payment",
+      "Order",
+      "PATCH payment-status FAILED (latest)",
+      "call"
+    ],
+    [
+      "Order",
+      "Payment",
+      "GET /internal/payments/{id}/current",
+      "call"
+    ],
+    [
+      "Payment",
+      "Order",
+      "Current payment ID and status",
+      "return"
+    ],
+    [
+      "Order",
+      "Order",
+      "Validate current; PAYMENT_FAILED",
+      "call"
+    ],
+    [
+      "Order",
+      "Payment",
+      "200 updated / ignored",
+      "return"
+    ],
+    [
+      "Payment",
+      "Gateway",
+      "200 processed",
+      "return"
+    ],
+    [
+      "Gateway",
+      "Stripe",
+      "200 OK",
+      "return"
+    ],
+    [
+      "Customer",
+      "Gateway",
+      "POST /orders/{id}/pay",
+      "call"
+    ],
+    [
+      "Gateway",
+      "Order",
+      "Owner and status check",
+      "call"
+    ],
+    [
+      "Order",
+      "Payment",
+      "POST /internal/payments",
+      "call"
+    ],
+    [
+      "Payment",
+      "Stripe",
+      "Create / recover valid Checkout",
+      "call"
+    ],
+    [
+      "Stripe",
+      "Payment",
+      "Session data",
+      "return"
+    ],
+    [
+      "Payment",
+      "Order",
+      "Payment ID and URL",
+      "return"
+    ],
+    [
+      "Order",
+      "Order",
+      "Set current_payment_id; PENDING",
+      "call"
+    ],
+    [
+      "Order",
+      "Gateway",
+      "200 OrderOut",
+      "return"
+    ],
+    [
+      "Gateway",
+      "Customer",
+      "200 checkout_url",
+      "return"
+    ]
+  ]
+}

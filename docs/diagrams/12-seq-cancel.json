@@ -1,0 +1,95 @@
+{
+  "participants": [
+    "Customer",
+    "Gateway",
+    "Order",
+    "Payment",
+    "Stripe"
+  ],
+  "messages": [
+    [
+      "Customer",
+      "Gateway",
+      "POST /orders/{id}/cancel",
+      "call"
+    ],
+    [
+      "Gateway",
+      "Order",
+      "Forward authenticated request",
+      "call"
+    ],
+    [
+      "Order",
+      "Order",
+      "Lock order; owner + PENDING check",
+      "call"
+    ],
+    [
+      "Order",
+      "Payment",
+      "POST /internal/payments/{id}/expire",
+      "call"
+    ],
+    [
+      "Payment",
+      "Payment",
+      "Advisory lock; reject paid attempt",
+      "call"
+    ],
+    [
+      "Payment",
+      "Stripe",
+      "Retrieve existing session (if any)",
+      "call"
+    ],
+    [
+      "Stripe",
+      "Payment",
+      "Open / unpaid session",
+      "return"
+    ],
+    [
+      "Payment",
+      "Stripe",
+      "Expire session",
+      "call"
+    ],
+    [
+      "Stripe",
+      "Payment",
+      "Expiry confirmed",
+      "return"
+    ],
+    [
+      "Payment",
+      "Payment",
+      "Commit CANCELLED + cancellation fence",
+      "call"
+    ],
+    [
+      "Payment",
+      "Order",
+      "200 cancelled",
+      "return"
+    ],
+    [
+      "Order",
+      "Order",
+      "Commit CANCELLED",
+      "call"
+    ],
+    [
+      "Order",
+      "Gateway",
+      "200 OrderOut",
+      "return"
+    ],
+    [
+      "Gateway",
+      "Customer",
+      "200 CANCELLED",
+      "return"
+    ]
+  ]
+}

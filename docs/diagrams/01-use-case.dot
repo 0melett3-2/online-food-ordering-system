@@ -1,0 +1,10 @@
+digraph G {
+graph [rankdir=LR, bgcolor="white", pad="0.25", nodesep="0.35", ranksep="0.6", fontname="DejaVu Sans", splines=polyline];
+node [shape=box,style="rounded,filled",fillcolor="#dbeafe",color="#173653",fontname="DejaVu Sans",fontsize=11,margin="0.15,0.09"];
+edge [color="#52738e",fontcolor="#20374d",fontname="DejaVu Sans",fontsize=9,arrowsize=.7];
+customer [label="Customer",shape=box,fillcolor="#dff3eb"]; admin [label="Admin",fillcolor="#dff3eb"]; guest [label="Guest",fillcolor="#dff3eb"]; stripe [label="Stripe",fillcolor="#fff0ce"];
+subgraph cluster_sys {label="Online Food Ordering System";color="#8ca4b8";style=rounded; fontname="DejaVu Sans";
+node [shape=ellipse,fillcolor="#eef5fb"];
+reg [label="Register customer"]; login [label="Login"]; profile [label="View own profile"]; browse [label="Browse restaurants / menu"]; order [label="Create order"]; own [label="View own orders / payment"]; pay [label="Pay / retry checkout"]; cancel [label="Cancel PENDING order"]; track [label="Track delivery"]; catalog [label="Manage restaurants / menu"]; all [label="View all orders / payments / tracking"]; ship [label="List shipments / update status"]; webhook [label="Receive signed webhook"]; }
+edge [dir=none]; guest -> {reg login browse}; customer -> {login profile browse order own pay cancel track}; admin -> {login profile browse catalog all ship}; stripe -> webhook;
+}
