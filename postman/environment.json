@@ -1,0 +1,32 @@
+{
+  "id": "food-ordering-local",
+  "name": "Food Ordering - local",
+  "values": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000",
+      "enabled": true
+    },
+    {
+      "key": "customerEmail",
+      "value": "customer@foodapp.local",
+      "enabled": true
+    },
+    {
+      "key": "customerPassword",
+      "value": "Customer@123",
+      "enabled": true
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@foodapp.local",
+      "enabled": true
+    },
+    {
+      "key": "adminPassword",
+      "value": "Admin@123",
+      "enabled": true
+    }
+  ],
+  "_postman_variable_scope": "environment"
+}

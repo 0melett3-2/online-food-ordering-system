@@ -1,0 +1,240 @@
+# 5 service + 5 Postgres + Gateway (JWT) + Prometheus + Grafana (+ ngrok khi bật profile public).
+name: food-ordering
+
+x-postgres: &postgres
+  image: postgres:16-alpine
+  restart: unless-stopped
+  networks: [backend]
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+    interval: 5s
+    timeout: 3s
+    retries: 10
+
+# Biến chung của mọi service ứng dụng. Mỗi service chỉ nhận biến nó cần,
+# không dùng env_file để tránh lộ mật khẩu DB hay khóa Stripe cho service khác.
+x-common-env: &common-env
+  INTERNAL_API_KEY: ${INTERNAL_API_KEY:?Thiếu INTERNAL_API_KEY trong .env}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  HTTP_CONNECT_TIMEOUT: ${HTTP_CONNECT_TIMEOUT:-2}
+  HTTP_READ_TIMEOUT: ${HTTP_READ_TIMEOUT:-5}
+
+x-service: &service
+  restart: unless-stopped
+  networks: [backend]
+
+services:
+
+  auth-db:
+    <<: *postgres
+    environment:
+      POSTGRES_USER: auth
+      POSTGRES_PASSWORD: ${AUTH_DB_PASSWORD:?Thiếu AUTH_DB_PASSWORD trong .env}
+      POSTGRES_DB: auth_db
+    volumes:
+      - auth_db_data:/var/lib/postgresql/data
+
+  auth-service:
+    <<: *service
+    build: ./services/auth
+    environment:
+      <<: *common-env
+      SERVICE_NAME: auth
+      DATABASE_URL: postgresql+psycopg2://auth:${AUTH_DB_PASSWORD}@auth-db:5432/auth_db
+      JWT_SECRET: ${JWT_SECRET:?Thiếu JWT_SECRET trong .env (tối thiểu 32 ký tự)}
+      JWT_EXPIRE_MINUTES: ${JWT_EXPIRE_MINUTES:-60}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@foodapp.local}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:?Thiếu SEED_ADMIN_PASSWORD trong .env}
+      SEED_CUSTOMER_EMAIL: ${SEED_CUSTOMER_EMAIL:-customer@foodapp.local}
+      SEED_CUSTOMER_PASSWORD: ${SEED_CUSTOMER_PASSWORD:?Thiếu SEED_CUSTOMER_PASSWORD trong .env}
+    depends_on:
+      auth-db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8001:8000"   # chỉ truy cập từ máy host, để mở Swagger khi phát triển
+
+  restaurant-db:
+    <<: *postgres
+    environment:
+      POSTGRES_USER: restaurant
+      POSTGRES_PASSWORD: ${RESTAURANT_DB_PASSWORD:?Thiếu RESTAURANT_DB_PASSWORD trong .env}
+      POSTGRES_DB: restaurant_db
+    volumes:
+      - restaurant_db_data:/var/lib/postgresql/data
+
+  restaurant-service:
+    <<: *service
+    build: ./services/restaurant
+    environment:
+      <<: *common-env
+      SERVICE_NAME: restaurant
+      DATABASE_URL: postgresql+psycopg2://restaurant:${RESTAURANT_DB_PASSWORD}@restaurant-db:5432/restaurant_db
+    depends_on:
+      restaurant-db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8002:8000"   # chỉ truy cập từ máy host, để mở Swagger khi phát triển
+
+  order-db:
+    <<: *postgres
+    environment:
+      POSTGRES_USER: order
+      POSTGRES_PASSWORD: ${ORDER_DB_PASSWORD:?Thiếu ORDER_DB_PASSWORD trong .env}
+      POSTGRES_DB: order_db
+    volumes:
+      - order_db_data:/var/lib/postgresql/data
+
+  order-service:
+    <<: *service
+    build: ./services/order
+    environment:
+      <<: *common-env
+      SERVICE_NAME: order
+      DATABASE_URL: postgresql+psycopg2://order:${ORDER_DB_PASSWORD}@order-db:5432/order_db
+      RESTAURANT_URL: http://restaurant-service:8000
+      DELIVERY_URL: http://delivery-service:8000
+      PAYMENT_URL: http://payment-service:8000
+      MAX_ORDER_TOTAL: ${MAX_ORDER_TOTAL:-100000000}
+    depends_on:
+      order-db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8003:8000"   # chỉ truy cập từ máy host, để mở Swagger khi phát triển
+
+  payment-db:
+    <<: *postgres
+    environment:
+      POSTGRES_USER: payment
+      POSTGRES_PASSWORD: ${PAYMENT_DB_PASSWORD:?Thiếu PAYMENT_DB_PASSWORD trong .env}
+      POSTGRES_DB: payment_db
+    volumes:
+      - payment_db_data:/var/lib/postgresql/data
+
+  payment-service:
+    <<: *service
+    build: ./services/payment
+    environment:
+      <<: *common-env
+      SERVICE_NAME: payment
+      DATABASE_URL: postgresql+psycopg2://payment:${PAYMENT_DB_PASSWORD}@payment-db:5432/payment_db
+      ORDER_URL: http://order-service:8000
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:?Thiếu STRIPE_SECRET_KEY trong .env (sk_test_...)}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:?Thiếu STRIPE_WEBHOOK_SECRET trong .env (whsec_...)}
+      PAYMENT_CURRENCY: ${PAYMENT_CURRENCY:-vnd}
+      VND_PER_USD: ${VND_PER_USD:-25000}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8000}
+      CHECKOUT_TTL_MINUTES: ${CHECKOUT_TTL_MINUTES:-60}
+    depends_on:
+      payment-db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8004:8000"   # chỉ truy cập từ máy host, để mở Swagger khi phát triển
+
+  delivery-db:
+    <<: *postgres
+    environment:
+      POSTGRES_USER: delivery
+      POSTGRES_PASSWORD: ${DELIVERY_DB_PASSWORD:?Thiếu DELIVERY_DB_PASSWORD trong .env}
+      POSTGRES_DB: delivery_db
+    volumes:
+      - delivery_db_data:/var/lib/postgresql/data
+
+  delivery-service:
+    <<: *service
+    build: ./services/delivery
+    environment:
+      <<: *common-env
+      SERVICE_NAME: delivery
+      DATABASE_URL: postgresql+psycopg2://delivery:${DELIVERY_DB_PASSWORD}@delivery-db:5432/delivery_db
+      ORDER_URL: http://order-service:8000
+      SHIPPING_BASE_FEE: ${SHIPPING_BASE_FEE:-12000}
+      SHIPPING_BASE_KM: ${SHIPPING_BASE_KM:-3}
+      SHIPPING_FEE_PER_KM: ${SHIPPING_FEE_PER_KM:-4000}
+    depends_on:
+      delivery-db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8005:8000"   # chỉ truy cập từ máy host, để mở Swagger khi phát triển
+
+  # Điểm vào duy nhất. Đây là cổng duy nhất sau này trỏ ngrok vào.
+  gateway:
+    <<: *service
+    build: ./gateway
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      JWT_SECRET: ${JWT_SECRET:?Thiếu JWT_SECRET trong .env (tối thiểu 32 ký tự)}
+      METRICS_TOKEN: ${METRICS_TOKEN:?Set METRICS_TOKEN in .env}
+    depends_on:
+      auth-service: {condition: service_healthy}
+      restaurant-service: {condition: service_healthy}
+      order-service: {condition: service_healthy}
+      payment-service: {condition: service_healthy}
+      delivery-service: {condition: service_healthy}
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  # Đưa Gateway ra Internet (cần Stripe gửi webhook về). Chỉ chạy khi bật profile, và cần điền
+  # NGROK_AUTHTOKEN, NGROK_DOMAIN trong .env (không dùng :? để docker compose up thường không bị chặn):
+  #   docker compose --profile public up -d
+  ngrok:
+    image: ngrok/ngrok:latest
+    profiles: [public]
+    restart: unless-stopped
+    networks: [backend]
+    environment:
+      NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN:-}
+    command: ["http", "gateway:8000", "--url=${NGROK_DOMAIN:-}"]
+    depends_on:
+      - gateway
+    ports:
+      - "127.0.0.1:4040:4040"   # giao diện kiểm tra request của ngrok
+
+  prometheus:
+    build: ./monitoring/prometheus   # cấu hình được COPY vào image, không mount file từ host
+    image: food-ordering-prometheus
+    restart: unless-stopped
+    networks: [backend]
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+    volumes:
+      - prometheus_data:/prometheus
+    secrets:
+      - metrics_token
+    depends_on:
+      - gateway
+    ports:
+      - "127.0.0.1:9090:9090"
+
+  grafana:
+    build: ./monitoring/grafana      # datasource và dashboard được COPY vào image
+    image: food-ordering-grafana
+    restart: unless-stopped
+    networks: [backend]
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GF_SECURITY_ADMIN_PASSWORD:?Thiếu GF_SECURITY_ADMIN_PASSWORD trong .env}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    ports:
+      - "127.0.0.1:3000:3000"
+
+networks:
+  backend: {}
+
+volumes:
+  auth_db_data: {}
+  restaurant_db_data: {}
+  order_db_data: {}
+  payment_db_data: {}
+  delivery_db_data: {}
+  prometheus_data: {}
+  grafana_data: {}
+
+secrets:
+  metrics_token:
+    environment: METRICS_TOKEN

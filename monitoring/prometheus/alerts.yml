@@ -1,0 +1,10 @@
+groups:
+  - name: food-ordering
+    rules:
+      - alert: ServiceDown
+        expr: up == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Service {{ $labels.job }} không phản hồi"
