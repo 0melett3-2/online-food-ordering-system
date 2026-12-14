@@ -43,12 +43,6 @@ Phân công phase thể hiện người chủ trì. Khi một bài kiểm tra đ
 | **Chương 5 — Triển khai, giám sát và đánh giá** | Cả ba thành viên | Tân viết mô hình triển khai; Nhi viết giám sát; Huân tổng hợp luồng kiểm thử đặt hàng–thanh toán. Mỗi người cung cấp và giải thích kết quả kiểm thử trong phạm vi phụ trách. |
 | **Chương 6 — Kết luận; hoàn thiện tài liệu** | Cả ba thành viên | Cùng tổng hợp kết quả, giới hạn của hệ thống và tài liệu tham khảo; mỗi người rà soát nội dung, hình, bảng và định dạng phần mình. Cả nhóm kiểm tra tính nhất quán giữa báo cáo, sơ đồ, API và mã nguồn. |
 
-### Phối hợp và rà soát chung
-
-- **Rà soát chéo:** Huân rà soát phần của Tân; Tân rà soát phần của Nhi; Nhi rà soát phần của Huân. Các vấn đề liên service được trao đổi giữa những người phụ trách.
-- **Tích hợp hệ thống:** cả ba cùng kiểm tra luồng đặt món, thanh toán, tạo shipment, giao hàng và hoàn tất đơn; đồng thời đối chiếu kết quả với dashboard.
-- **Báo cáo và trình bày:** thống nhất một mẫu trình bày; mỗi thành viên hoàn thiện nội dung, sơ đồ và slide cho phần mình phụ trách, đồng thời cùng rà soát báo cáo và tham gia demo, hỏi đáp.
-
 ## Cấu trúc
 
 ```text
@@ -384,7 +378,5 @@ Chỉ sử dụng Stripe Test Mode. Thay đổi mật khẩu tài khoản mặc 
 ## Bảo mật cấu hình
 
 File `.env.example` chỉ chứa cấu trúc cấu hình mẫu. Người triển khai cần sao chép thành `.env` và tự cung cấp các mật khẩu, khóa bảo mật và thông tin tích hợp cần thiết.
-
-Không commit file `.env` hoặc bất kỳ thông tin xác thực thực tế nào lên GitHub.
 
 Không sử dụng `docker compose down -v` trên môi trường có dữ liệu cần bảo toàn.
