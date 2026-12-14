@@ -1,0 +1,101 @@
+{
+  "id": "12b-seq-expire-fence",
+  "title": "12b · Đóng Checkout và ghi dấu hủy · Phần 1/3",
+  "subtitle": "Bắt đầu · còn tiếp phần 2. Các nhánh alt chọn theo điều kiện; không thực hiện tuần tự mọi nhánh.",
+  "participants": [
+    {
+      "id": "O",
+      "label": "Order"
+    },
+    {
+      "id": "P",
+      "label": "Payment"
+    },
+    {
+      "id": "S",
+      "label": "Stripe"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "message",
+      "from": "O",
+      "to": "P",
+      "text": "POST /internal/payments/\n{order_id}/expire",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "P",
+      "to": "P",
+      "text": "Khóa advisory theo order_id;\nkiểm tra paid, dấu hủy, dữ liệu cũ",
+      "style": "call"
+    },
+    {
+      "kind": "alt",
+      "branches": [
+        {
+          "label": "Không có payment PENDING",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "P",
+              "text": "INSERT dấu hủy; COMMIT",
+              "style": "call"
+            },
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "O",
+              "text": "200 · nothing_to_expire",
+              "style": "return"
+            }
+          ]
+        },
+        {
+          "label": "Có payment PENDING · còn tiếp",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "S",
+              "text": "Lấy session; nếu chưa có id,\nphục hồi cùng key + tham số",
+              "style": "call"
+            },
+            {
+              "kind": "message",
+              "from": "S",
+              "to": "P",
+              "text": "Trạng thái Checkout",
+              "style": "return"
+            },
+            {
+              "kind": "alt",
+              "branches": [
+                {
+                  "label": "open và unpaid · còn tiếp",
+                  "steps": [
+                    {
+                      "kind": "message",
+                      "from": "P",
+                      "to": "S",
+                      "text": "expire_session(session_id)",
+                      "style": "call"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "services/payment/app/services/payments.py:expire_for_order,_materialize,_check_legacy_history",
+    "services/payment/app/models.py:PaymentCancellation",
+    "services/payment/tests/test_reliability.py:test_cancel_fence_blocks_delayed_create_even_if_no_payment_exists",
+    "services/payment/tests/test_reliability.py:test_cancel_recovers_uncertain_create_and_closes_it"
+  ]
+}

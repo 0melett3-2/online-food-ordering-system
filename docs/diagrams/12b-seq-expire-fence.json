@@ -1,0 +1,172 @@
+{
+  "id": "12b-seq-expire-fence",
+  "title": "12b · Đóng Checkout và ghi dấu hủy",
+  "subtitle": "Payment sở hữu giao dịch cục bộ và payment_cancellations.",
+  "participants": [
+    {
+      "id": "O",
+      "label": "Order"
+    },
+    {
+      "id": "P",
+      "label": "Payment"
+    },
+    {
+      "id": "S",
+      "label": "Stripe"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "message",
+      "from": "O",
+      "to": "P",
+      "text": "POST /internal/payments/\n{order_id}/expire",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "P",
+      "to": "P",
+      "text": "Khóa advisory theo order_id;\nkiểm tra paid, dấu hủy, dữ liệu cũ",
+      "style": "call"
+    },
+    {
+      "kind": "alt",
+      "branches": [
+        {
+          "label": "Không có payment PENDING",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "P",
+              "text": "INSERT dấu hủy; COMMIT",
+              "style": "call"
+            },
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "O",
+              "text": "200 · nothing_to_expire",
+              "style": "return"
+            }
+          ]
+        },
+        {
+          "label": "Có payment PENDING",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "S",
+              "text": "Lấy session; nếu chưa có id,\nphục hồi cùng key + tham số",
+              "style": "call"
+            },
+            {
+              "kind": "message",
+              "from": "S",
+              "to": "P",
+              "text": "Trạng thái Checkout",
+              "style": "return"
+            },
+            {
+              "kind": "alt",
+              "branches": [
+                {
+                  "label": "open và unpaid",
+                  "steps": [
+                    {
+                      "kind": "message",
+                      "from": "P",
+                      "to": "S",
+                      "text": "expire_session(session_id)",
+                      "style": "call"
+                    },
+                    {
+                      "kind": "message",
+                      "from": "S",
+                      "to": "P",
+                      "text": "Đóng phiên thành công",
+                      "style": "return"
+                    }
+                  ]
+                },
+                {
+                  "label": "expired và unpaid",
+                  "steps": [
+                    {
+                      "kind": "message",
+                      "from": "P",
+                      "to": "P",
+                      "text": "Phiên đã đóng, chưa thu tiền",
+                      "style": "call"
+                    }
+                  ]
+                },
+                {
+                  "label": "paid",
+                  "steps": [
+                    {
+                      "kind": "message",
+                      "from": "P",
+                      "to": "O",
+                      "text": "409 · Đã thu tiền; dừng nhánh",
+                      "style": "return"
+                    }
+                  ]
+                },
+                {
+                  "label": "Trạng thái không xác định an toàn",
+                  "steps": [
+                    {
+                      "kind": "message",
+                      "from": "P",
+                      "to": "O",
+                      "text": "503 · Cần đối soát; dừng nhánh",
+                      "style": "return"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "group",
+              "label": "Chỉ sau khi xác nhận đã đóng và chưa thu tiền",
+              "steps": [
+                {
+                  "kind": "message",
+                  "from": "P",
+                  "to": "P",
+                  "text": "Payment → CANCELLED;\nINSERT dấu hủy; COMMIT",
+                  "style": "call"
+                },
+                {
+                  "kind": "message",
+                  "from": "P",
+                  "to": "O",
+                  "text": "200 · cancelled",
+                  "style": "return"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "text": "Trước các nhánh: đã SUCCEEDED → 409; đã có dấu hủy → 200 nothing_to_expire. Các trường hợp này kết thúc sớm."
+    },
+    {
+      "kind": "note",
+      "text": "Nếu expire báo SessionNotOpen: đọc lại Stripe; chỉ chấp nhận expired + unpaid. Lỗi mạng hoặc trạng thái khác không được xác nhận hủy."
+    }
+  ],
+  "sources": [
+    "services/payment/app/services/payments.py:expire_for_order,_materialize,_check_legacy_history",
+    "services/payment/app/models.py:PaymentCancellation",
+    "services/payment/tests/test_reliability.py:test_cancel_fence_blocks_delayed_create_even_if_no_payment_exists",
+    "services/payment/tests/test_reliability.py:test_cancel_recovers_uncertain_create_and_closes_it"
+  ]
+}

@@ -1,6 +1,38 @@
 digraph G {
-graph [rankdir=LR, bgcolor="white", pad="0.25", nodesep="0.35", ranksep="0.6", fontname="DejaVu Sans", splines=polyline];
-node [shape=box,style="rounded,filled",fillcolor="#dbeafe",color="#173653",fontname="DejaVu Sans",fontsize=11,margin="0.15,0.09"];
-edge [color="#52738e",fontcolor="#20374d",fontname="DejaVu Sans",fontsize=9,arrowsize=.7];
-start [shape=point,fillcolor="#173653",width=.15]; pending [label="PENDING"]; paid [label="PAID"]; failed [label="PAYMENT_FAILED",fillcolor="#fff0ce"]; cancel [label="CANCELLED",shape=doublecircle,fillcolor="#eef2f6"]; delivering [label="DELIVERING"]; done [label="COMPLETED",shape=doublecircle,fillcolor="#dff3eb"]; start -> pending; pending -> paid [label="verified SUCCEEDED"]; pending -> failed [label="current FAILED"]; failed -> pending [label="retry / recovery"]; pending -> cancel [label="expire / fence OK"]; paid -> delivering [label="DELIVERING"]; delivering -> done [label="DELIVERED"];
+  graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=19,
+         fontcolor="#17324D", label="14 · Trạng thái Order", labelloc=t, labeljust=l,
+         pad="0.28", nodesep="0.55", ranksep="0.65", splines=polyline,
+         outputorder=edgesfirst, margin=0];
+  node [fontname="DejaVu Sans", fontsize=12, color="#17324D", fontcolor="#17324D",
+        shape=box, style="rounded,filled", fillcolor="#EEF5FA", penwidth=1.35,
+        margin="0.20,0.14"];
+  edge [fontname="DejaVu Sans", fontsize=12, color="#087F8C", fontcolor="#17324D",
+        penwidth=1.35, arrowsize=0.8];
+  start [shape=circle, width=0.13, height=0.13, label="", style=filled, fillcolor="#17324D"];
+  PENDING [label="PENDING
+Chờ thanh toán"];
+  PAYMENT_FAILED [label="PAYMENT_FAILED
+Phiên thanh toán thất bại"];
+  PAID [label="PAID
+Đã thanh toán", fillcolor="#E4F2F2"];
+  CANCELLED [label="CANCELLED
+Đã hủy · kết thúc nghiệp vụ", fillcolor="#F4F5F7"];
+  DELIVERING [label="DELIVERING
+Đang giao"];
+  COMPLETED [label="COMPLETED
+Hoàn tất · kết thúc nghiệp vụ", fillcolor="#DCEFE9"];
+  start -> PENDING [label="Tạo đơn / commit snapshot và tổng tiền"];
+  PENDING -> PAYMENT_FAILED [label="callback FAILED hiện hành
+/ xác nhận với Payment"];
+  PAYMENT_FAILED -> PENDING [label="/pay trả phiên hợp lệ
+hoặc callback SUCCEEDED"];
+  PENDING -> PAID [label="callback SUCCEEDED
+/ ghi current_payment_id"];
+  PENDING -> CANCELLED [label="Chủ đơn yêu cầu /cancel
+[Payment xác nhận hủy an toàn]"];
+  PAID -> DELIVERING [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD>callback DELIVERING<BR/>hoặc bước bù khi nhận DELIVERED</TD></TR></TABLE>>];
+  DELIVERING -> COMPLETED [label="callback DELIVERED"];
+  {rank=same; PAYMENT_FAILED; PAID; CANCELLED;}
+  recovery [shape=box, style="rounded,filled", fillcolor="#F6F8FA", color="#B7C5D3", fontcolor="#526477", label="CÁCH ĐỌC VÀ PHỤC HỒI\nSUCCEEDED khi PAYMENT_FAILED: PAYMENT_FAILED → PENDING → PAID trong cùng transaction.\nDELIVERED khi PAID: PAID → DELIVERING → COMPLETED trong cùng transaction.\nĐây là các bước bù hợp lệ; không phải mũi tên nhảy qua trạng thái.\nCallback FAILED cũ bị bỏ qua. CANCELLED/COMPLETED không được mở lại.\nCallback trùng hoặc không phù hợp trả ignored; không tạo chuyển trạng thái mới.\nNếu tạo checkout lỗi sau khi lưu đơn, đơn PENDING vẫn tồn tại để /pay."];
+  COMPLETED -> recovery [style=invis]; CANCELLED -> recovery [style=invis];
 }

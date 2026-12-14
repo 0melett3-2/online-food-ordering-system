@@ -1,161 +1,201 @@
 {
+  "id": "13-seq-delivery",
+  "title": "13 · Cập nhật và đồng bộ trạng thái giao hàng",
+  "subtitle": "Admin điều khiển Shipment; Delivery báo Order sau khi lưu dữ liệu.",
   "participants": [
-    "Admin",
-    "Gateway",
-    "Delivery",
-    "Order",
-    "Customer"
+    {
+      "id": "A",
+      "label": "Admin"
+    },
+    {
+      "id": "G",
+      "label": "Gateway"
+    },
+    {
+      "id": "D",
+      "label": "Delivery"
+    },
+    {
+      "id": "O",
+      "label": "Order"
+    }
   ],
-  "messages": [
-    [
-      "Admin",
-      "Gateway",
-      "PATCH /shipments/{id}/status: PICKING_UP",
-      "call"
-    ],
-    [
-      "Gateway",
-      "Delivery",
-      "Admin authorization",
-      "call"
-    ],
-    [
-      "Delivery",
-      "Delivery",
-      "Lock; update + event; commit",
-      "call"
-    ],
-    [
-      "Delivery",
-      "Gateway",
-      "200 NOT_REQUIRED",
-      "return"
-    ],
-    [
-      "Gateway",
-      "Admin",
-      "200 PICKING_UP",
-      "return"
-    ],
-    [
-      "Admin",
-      "Gateway",
-      "PATCH status: DELIVERING",
-      "call"
-    ],
-    [
-      "Gateway",
-      "Delivery",
-      "Forward",
-      "call"
-    ],
-    [
-      "Delivery",
-      "Delivery",
-      "Commit DELIVERING + event",
-      "call"
-    ],
-    [
-      "Delivery",
-      "Order",
-      "PATCH delivery-status DELIVERING",
-      "call"
-    ],
-    [
-      "Order",
-      "Delivery",
-      "200 updated",
-      "return"
-    ],
-    [
-      "Delivery",
-      "Gateway",
-      "200 order_sync OK",
-      "return"
-    ],
-    [
-      "Gateway",
-      "Admin",
-      "200 DELIVERING",
-      "return"
-    ],
-    [
-      "Admin",
-      "Gateway",
-      "PATCH status: DELIVERED",
-      "call"
-    ],
-    [
-      "Gateway",
-      "Delivery",
-      "Forward",
-      "call"
-    ],
-    [
-      "Delivery",
-      "Delivery",
-      "Commit DELIVERED + event",
-      "call"
-    ],
-    [
-      "Delivery",
-      "Order",
-      "PATCH delivery-status DELIVERED",
-      "call"
-    ],
-    [
-      "Order",
-      "Delivery",
-      "200 COMPLETED",
-      "return"
-    ],
-    [
-      "Delivery",
-      "Gateway",
-      "200 order_sync OK",
-      "return"
-    ],
-    [
-      "Gateway",
-      "Admin",
-      "200 DELIVERED",
-      "return"
-    ],
-    [
-      "Customer",
-      "Gateway",
-      "GET /orders/{id}/tracking",
-      "call"
-    ],
-    [
-      "Gateway",
-      "Order",
-      "Forward owner request",
-      "call"
-    ],
-    [
-      "Order",
-      "Delivery",
-      "GET /internal/shipments/order/{id}",
-      "call"
-    ],
-    [
-      "Delivery",
-      "Order",
-      "Shipment + history",
-      "return"
-    ],
-    [
-      "Order",
-      "Gateway",
-      "200 COMPLETED + DELIVERED",
-      "return"
-    ],
-    [
-      "Gateway",
-      "Customer",
-      "200 tracking",
-      "return"
-    ]
+  "steps": [
+    {
+      "kind": "message",
+      "from": "A",
+      "to": "G",
+      "text": "PATCH /shipments/{shipment_id}/status\nstatus, note, Bearer JWT",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "G",
+      "to": "D",
+      "text": "Xác minh JWT + role admin;\nchuyển tiếp yêu cầu",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "D",
+      "to": "D",
+      "text": "Kiểm tra admin; khóa dòng shipment",
+      "style": "call"
+    },
+    {
+      "kind": "alt",
+      "branches": [
+        {
+          "label": "Chuyển sang bước kế tiếp hợp lệ",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "D",
+              "to": "D",
+              "text": "Lưu status + ShipmentEvent; COMMIT",
+              "style": "call"
+            }
+          ]
+        },
+        {
+          "label": "Gửi lại đúng DELIVERING / DELIVERED hiện tại",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "D",
+              "to": "D",
+              "text": "Nhả khóa; không thêm event\nvà không chuyển trạng thái",
+              "style": "call"
+            }
+          ]
+        },
+        {
+          "label": "Nhảy bước, đi lùi hoặc lặp CREATED / PICKING_UP",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "D",
+              "to": "G",
+              "text": "409 INVALID_STATUS_TRANSITION",
+              "style": "return"
+            },
+            {
+              "kind": "message",
+              "from": "G",
+              "to": "A",
+              "text": "409 · Dừng nhánh",
+              "style": "return"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "group",
+      "label": "Chỉ với yêu cầu được chấp nhận",
+      "steps": [
+        {
+          "kind": "alt",
+          "branches": [
+            {
+              "label": "Shipment = PICKING_UP",
+              "steps": [
+                {
+                  "kind": "message",
+                  "from": "D",
+                  "to": "G",
+                  "text": "200 · order_sync = NOT_REQUIRED",
+                  "style": "return"
+                }
+              ]
+            },
+            {
+              "label": "Shipment = DELIVERING / DELIVERED",
+              "steps": [
+                {
+                  "kind": "message",
+                  "from": "D",
+                  "to": "O",
+                  "text": "PATCH /internal/orders/\n{order_id}/delivery-status",
+                  "style": "call"
+                },
+                {
+                  "kind": "alt",
+                  "branches": [
+                    {
+                      "label": "Callback nhận được 200",
+                      "steps": [
+                        {
+                          "kind": "message",
+                          "from": "O",
+                          "to": "O",
+                          "text": "Khóa dòng; áp dụng chuyển\ntrạng thái hợp lệ; COMMIT nếu đổi",
+                          "style": "call"
+                        },
+                        {
+                          "kind": "message",
+                          "from": "O",
+                          "to": "D",
+                          "text": "200 · updated hoặc ignored",
+                          "style": "return"
+                        },
+                        {
+                          "kind": "message",
+                          "from": "D",
+                          "to": "G",
+                          "text": "200 · order_sync = OK",
+                          "style": "return"
+                        }
+                      ]
+                    },
+                    {
+                      "label": "Không nhận 200 sau số lần thử cấu hình",
+                      "steps": [
+                        {
+                          "kind": "message",
+                          "from": "D",
+                          "to": "D",
+                          "text": "Ghi log lỗi đồng bộ;\nkhông hoàn tác shipment đã lưu",
+                          "style": "call"
+                        },
+                        {
+                          "kind": "message",
+                          "from": "D",
+                          "to": "G",
+                          "text": "200 · order_sync = FAILED",
+                          "style": "return"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "message",
+          "from": "G",
+          "to": "A",
+          "text": "200 · id, status, order_sync",
+          "style": "return"
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "text": "order_sync=FAILED: admin gửi lại đúng DELIVERING / DELIVERED hiện tại để đồng bộ; không thêm ShipmentEvent hoặc sửa ghi chú cũ."
+    },
+    {
+      "kind": "note",
+      "text": "CREATED → PICKING_UP → DELIVERING → DELIVERED. Order: PAID → DELIVERING → COMPLETED; DELIVERED có thể khôi phục bước DELIVERING bị bỏ lỡ. order_sync=OK chỉ xác nhận callback trả 200; kết quả có thể là ignored."
+    }
+  ],
+  "sources": [
+    "services/delivery/app/services/shipments.py:update_status",
+    "services/delivery/app/routers/public.py:update_shipment_status",
+    "services/delivery/app/clients/order.py:OrderClient.report_delivery",
+    "services/order/app/services/orders.py:apply_delivery_status",
+    "services/delivery/tests/test_shipments.py:test_order_sync_failure_keeps_status_and_resend_retries"
   ]
 }

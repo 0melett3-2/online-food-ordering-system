@@ -1,10 +1,43 @@
-digraph G {
-graph [rankdir=LR, bgcolor="white", pad="0.25", nodesep="0.35", ranksep="0.6", fontname="DejaVu Sans", splines=polyline];
-node [shape=box,style="rounded,filled",fillcolor="#dbeafe",color="#173653",fontname="DejaVu Sans",fontsize=11,margin="0.15,0.09"];
-edge [color="#52738e",fontcolor="#20374d",fontname="DejaVu Sans",fontsize=9,arrowsize=.7];
-customer [label="Customer",shape=box,fillcolor="#dff3eb"]; admin [label="Admin",fillcolor="#dff3eb"]; guest [label="Guest",fillcolor="#dff3eb"]; stripe [label="Stripe",fillcolor="#fff0ce"];
-subgraph cluster_sys {label="Online Food Ordering System";color="#8ca4b8";style=rounded; fontname="DejaVu Sans";
-node [shape=ellipse,fillcolor="#eef5fb"];
-reg [label="Register customer"]; login [label="Login"]; profile [label="View own profile"]; browse [label="Browse restaurants / menu"]; order [label="Create order"]; own [label="View own orders / payment"]; pay [label="Pay / retry checkout"]; cancel [label="Cancel PENDING order"]; track [label="Track delivery"]; catalog [label="Manage restaurants / menu"]; all [label="View all orders / payments / tracking"]; ship [label="List shipments / update status"]; webhook [label="Receive signed webhook"]; }
-edge [dir=none]; guest -> {reg login browse}; customer -> {login profile browse order own pay cancel track}; admin -> {login profile browse catalog all ship}; stripe -> webhook;
+digraph UseCases {
+  graph [rankdir=TB, bgcolor="white", pad="0.3", nodesep="0.32", ranksep="0.55", fontname="DejaVu Sans", fontsize=19, fontcolor="#17324D", label="01 · Ca sử dụng và quyền theo vai trò", labelloc=t, splines=polyline, compound=true];
+  node [fontname="DejaVu Sans", fontsize=12, color="#17324D", fontcolor="#17324D", margin="0.17,0.12", penwidth=1.2];
+  edge [color="#61798E", penwidth=1.1, dir=none];
+  guest [shape=box, style="rounded,filled", fillcolor="#E4F3F1", label="«actor»\nGuest"];
+  customer [shape=box, style="rounded,filled", fillcolor="#E4F3F1", label="«actor»\nCustomer"];
+  admin [shape=box, style="rounded,filled", fillcolor="#E4F3F1", label="«actor»\nAdmin"];
+  stripe [shape=box, style="rounded,filled", fillcolor="#FFF4D8", label="«actor»\nStripe"];
+  subgraph cluster_system {
+    labelloc=b; label="Online Food Ordering System"; fontsize=14; fontcolor="#17324D"; color="#A4B5C3"; style=rounded; margin=20;
+    node [shape=ellipse, style=filled, fillcolor="#EEF5FA"];
+    register [label="Đăng ký tài khoản\ncustomer"];
+    login [label="Đăng nhập"];
+    browse [label="Xem nhà hàng\nvà thực đơn"];
+    create [label="Tạo đơn hàng"];
+    pay [label="Mở / thử lại\nphiên thanh toán"];
+    cancel [label="Hủy đơn\nPENDING"];
+    own [label="Xem đơn, payment\nvà tracking của mình"];
+    profile [label="Xem hồ sơ\ncủa mình"];
+    catalog [label="Quản lý nhà hàng\nvà món ăn"];
+    allorders [label="Xem mọi đơn,\npayment và tracking"];
+    shipment [label="Xem shipment;\ncập nhật trạng thái"];
+    webhook [label="Nhận và xử lý\nwebhook có chữ ký"];
+    {rank=same;register;login;browse;}
+    {rank=same;create;pay;}
+    {rank=same;cancel;own;}
+    {rank=same;catalog;allorders;}
+    {rank=same;shipment;profile;}
+    register -> create -> cancel -> catalog -> shipment -> webhook [style=invis, weight=8];
+  }
+  
+  
+  
+  
+  guest -> {register login browse};
+  customer -> {create pay cancel own};
+  admin -> {catalog allorders shipment profile};
+  stripe -> webhook;
+  guest -> customer -> admin -> stripe [style=invis, weight=80];
+  common [shape=note, style=filled, fillcolor="#F7FAFC", color="#CBD5DF", fontsize=11, label="Phạm vi các liên kết được rút gọn\l• Customer và Admin cũng đăng nhập, xem nhà hàng / thực đơn và xem hồ sơ riêng.\l• Customer chỉ pay / cancel đơn của mình; Admin không tạo, pay hay hủy đơn.\l• Các ellipse gộp những thao tác cùng nhóm; không biểu diễn quan hệ include / extend.\l"];
+  webhook -> common [style=invis];
+  stripe -> common [style=invis,weight=0];
 }

@@ -1,0 +1,194 @@
+{
+  "id": "11b-seq-expired-payment",
+  "title": "11b · Webhook hết hạn và chống sự kiện cũ",
+  "subtitle": "Minh họa checkout.session.expired đã xác minh; các webhook khác xem hình 10.",
+  "participants": [
+    {
+      "id": "S",
+      "label": "Stripe"
+    },
+    {
+      "id": "G",
+      "label": "Gateway"
+    },
+    {
+      "id": "P",
+      "label": "Payment"
+    },
+    {
+      "id": "O",
+      "label": "Order"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "message",
+      "from": "S",
+      "to": "G",
+      "text": "POST webhook\ncheckout.session.expired",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "G",
+      "to": "P",
+      "text": "POST /payments/webhook/stripe\nGiữ nguyên body và chữ ký",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "P",
+      "to": "P",
+      "text": "Xác minh chữ ký, tìm payment;\nkhóa order_id, kiểm tra event_id",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "P",
+      "to": "P",
+      "text": "Nếu PENDING: đổi FAILED;\nevent processed=false; COMMIT",
+      "style": "call"
+    },
+    {
+      "kind": "alt",
+      "branches": [
+        {
+          "label": "Payment FAILED và là attempt mới nhất",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "O",
+              "text": "PATCH payment-status\nFAILED + payment_id",
+              "style": "call"
+            },
+            {
+              "kind": "message",
+              "from": "O",
+              "to": "O",
+              "text": "Khóa dòng; xét trạng thái đơn\nvà current_payment_id",
+              "style": "call"
+            },
+            {
+              "kind": "alt",
+              "branches": [
+                {
+                  "label": "Đơn còn PENDING / PAYMENT_FAILED, payment_id không cũ hơn",
+                  "steps": [
+                    {
+                      "kind": "message",
+                      "from": "O",
+                      "to": "P",
+                      "text": "GET /internal/payments/\n{order_id}/current",
+                      "style": "call"
+                    },
+                    {
+                      "kind": "message",
+                      "from": "P",
+                      "to": "O",
+                      "text": "payment_id, status hiện hành",
+                      "style": "return"
+                    },
+                    {
+                      "kind": "message",
+                      "from": "O",
+                      "to": "O",
+                      "text": "Chỉ khi đúng id và FAILED:\nđổi PAYMENT_FAILED, COMMIT",
+                      "style": "call"
+                    }
+                  ]
+                },
+                {
+                  "label": "Đơn không còn nhận FAILED hoặc payment_id đã cũ",
+                  "steps": [
+                    {
+                      "kind": "message",
+                      "from": "O",
+                      "to": "O",
+                      "text": "Bỏ qua; không đổi đơn",
+                      "style": "call"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "message",
+              "from": "O",
+              "to": "P",
+              "text": "200 · updated hoặc ignored",
+              "style": "return"
+            }
+          ]
+        },
+        {
+          "label": "Payment đã SUCCEEDED trước khi nhận expired",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "O",
+              "text": "PATCH payment-status\nSUCCEEDED + payment_id",
+              "style": "call"
+            },
+            {
+              "kind": "message",
+              "from": "O",
+              "to": "P",
+              "text": "200 · updated hoặc ignored",
+              "style": "return"
+            }
+          ]
+        },
+        {
+          "label": "Payment CANCELLED hoặc FAILED không mới nhất",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "P",
+              "text": "Không gửi callback FAILED",
+              "style": "call"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "message",
+      "from": "P",
+      "to": "P",
+      "text": "Khóa lại; processed=true; COMMIT",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "P",
+      "to": "G",
+      "text": "200 · processed",
+      "style": "return"
+    },
+    {
+      "kind": "message",
+      "from": "G",
+      "to": "S",
+      "text": "200 · Đã xử lý webhook",
+      "style": "return"
+    },
+    {
+      "kind": "note",
+      "text": "Payment COMMIT và nhả khóa trước callback, nên Order có thể gọi /current. Snapshot không khớp thì Order trả ignored, không làm hỏng attempt mới."
+    },
+    {
+      "kind": "note",
+      "text": "Nếu callback cần thiết thất bại: trả 500, event vẫn processed=false; không thực hiện phần đánh dấu thành công bên dưới. Stripe có thể gửi lại cùng event_id."
+    }
+  ],
+  "sources": [
+    "services/payment/app/services/payments.py:handle_webhook,current_payment_status",
+    "services/order/app/services/orders.py:apply_payment_status",
+    "services/payment/app/clients/order.py:OrderClient.report_payment",
+    "services/order/tests/test_reliability.py:test_old_failed_callback_does_not_change_new_pending_order",
+    "services/payment/tests/test_reliability.py:test_old_failed_callback_retry_not_forwarded_after_new_attempt"
+  ]
+}

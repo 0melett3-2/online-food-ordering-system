@@ -1,0 +1,94 @@
+{
+  "id": "13-seq-delivery",
+  "title": "13 · Cập nhật và đồng bộ trạng thái giao hàng · Phần 1/4",
+  "subtitle": "Bắt đầu · còn tiếp phần 2. Các nhánh alt chọn theo điều kiện; không thực hiện tuần tự mọi nhánh.",
+  "participants": [
+    {
+      "id": "A",
+      "label": "Admin"
+    },
+    {
+      "id": "G",
+      "label": "Gateway"
+    },
+    {
+      "id": "D",
+      "label": "Delivery"
+    },
+    {
+      "id": "O",
+      "label": "Order"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "message",
+      "from": "A",
+      "to": "G",
+      "text": "PATCH /shipments/{shipment_id}/status\nstatus, note, Bearer JWT",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "G",
+      "to": "D",
+      "text": "Xác minh JWT + role admin;\nchuyển tiếp yêu cầu",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "D",
+      "to": "D",
+      "text": "Kiểm tra admin; khóa dòng shipment",
+      "style": "call"
+    },
+    {
+      "kind": "alt",
+      "branches": [
+        {
+          "label": "Chuyển sang bước kế tiếp hợp lệ",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "D",
+              "to": "D",
+              "text": "Lưu status + ShipmentEvent; COMMIT",
+              "style": "call"
+            }
+          ]
+        },
+        {
+          "label": "Gửi lại đúng DELIVERING / DELIVERED hiện tại",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "D",
+              "to": "D",
+              "text": "Nhả khóa; không thêm event\nvà không chuyển trạng thái",
+              "style": "call"
+            }
+          ]
+        },
+        {
+          "label": "Nhảy bước, đi lùi hoặc lặp CREATED / PICKING_UP · còn tiếp",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "D",
+              "to": "G",
+              "text": "409 INVALID_STATUS_TRANSITION",
+              "style": "return"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "services/delivery/app/services/shipments.py:update_status",
+    "services/delivery/app/routers/public.py:update_shipment_status",
+    "services/delivery/app/clients/order.py:OrderClient.report_delivery",
+    "services/order/app/services/orders.py:apply_delivery_status",
+    "services/delivery/tests/test_shipments.py:test_order_sync_failure_keeps_status_and_resend_retries"
+  ]
+}

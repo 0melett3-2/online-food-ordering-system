@@ -1,0 +1,94 @@
+{
+  "id": "09-seq-create-order",
+  "title": "09 · Tạo đơn hàng và yêu cầu thanh toán · Phần 1/2",
+  "subtitle": "Bắt đầu · còn tiếp phần 2. Các nhánh alt chọn theo điều kiện; không thực hiện tuần tự mọi nhánh.",
+  "participants": [
+    {
+      "id": "C",
+      "label": "Customer\nqua Gateway"
+    },
+    {
+      "id": "O",
+      "label": "Order"
+    },
+    {
+      "id": "R",
+      "label": "Restaurant"
+    },
+    {
+      "id": "D",
+      "label": "Delivery"
+    },
+    {
+      "id": "P",
+      "label": "Payment"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "note",
+      "text": "Gateway xác minh JWT; Order kiểm tra role customer và dữ liệu đầu vào.\nCác lời gọi giữa service dùng X-Internal-Key."
+    },
+    {
+      "kind": "message",
+      "from": "C",
+      "to": "O",
+      "text": "POST /orders",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "O",
+      "to": "R",
+      "text": "POST /internal/\nmenu-items/lookup",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "R",
+      "to": "O",
+      "text": "Giá, tên món, nhà hàng\nvà trạng thái bán",
+      "style": "return"
+    },
+    {
+      "kind": "message",
+      "from": "O",
+      "to": "O",
+      "text": "Kiểm tra cùng nhà hàng, còn bán; tính subtotal",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "O",
+      "to": "D",
+      "text": "POST /internal/shipping-fee",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "D",
+      "to": "O",
+      "text": "distance_km, shipping_fee",
+      "style": "return"
+    },
+    {
+      "kind": "message",
+      "from": "O",
+      "to": "O",
+      "text": "Kiểm tra tổng tiền; COMMIT PENDING + snapshot món",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "O",
+      "to": "O",
+      "text": "Khóa và đọc lại đơn; kiểm tra trạng thái hiện tại",
+      "style": "call"
+    }
+  ],
+  "sources": [
+    "services/order/app/routers/public.py:create_order",
+    "services/order/app/services/orders.py:create_order,_lock_order",
+    "services/payment/app/services/payments.py:create_payment"
+  ]
+}

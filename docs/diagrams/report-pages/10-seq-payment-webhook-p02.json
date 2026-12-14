@@ -1,0 +1,82 @@
+{
+  "id": "10-seq-payment-webhook",
+  "title": "10 · Webhook thanh toán thành công · Phần 2/3",
+  "subtitle": "Tiếp phần 1 · còn tiếp phần 3. Các nhánh alt chọn theo điều kiện; không thực hiện tuần tự mọi nhánh.",
+  "participants": [
+    {
+      "id": "S",
+      "label": "Stripe"
+    },
+    {
+      "id": "G",
+      "label": "Gateway\nqua ngrok"
+    },
+    {
+      "id": "P",
+      "label": "Payment"
+    },
+    {
+      "id": "O",
+      "label": "Order"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "group",
+      "label": "Sự kiện hợp lệ, cần xử lý · tiếp · còn tiếp",
+      "steps": [
+        {
+          "kind": "message",
+          "from": "P",
+          "to": "O",
+          "text": "PATCH /internal/orders/\n{order_id}/payment-status\nSUCCEEDED, payment_id",
+          "style": "call"
+        },
+        {
+          "kind": "alt",
+          "branches": [
+            {
+              "label": "Order xử lý được callback · còn tiếp",
+              "steps": [
+                {
+                  "kind": "message",
+                  "from": "O",
+                  "to": "O",
+                  "text": "Khóa + đọc lại đơn; COMMIT khi chuyển PAID; nếu bỏ qua thì ROLLBACK",
+                  "style": "call"
+                },
+                {
+                  "kind": "message",
+                  "from": "O",
+                  "to": "P",
+                  "text": "200 · updated hoặc ignored",
+                  "style": "return"
+                },
+                {
+                  "kind": "message",
+                  "from": "P",
+                  "to": "P",
+                  "text": "Lấy lại khóa; đánh dấu event processed=true; COMMIT",
+                  "style": "call"
+                },
+                {
+                  "kind": "message",
+                  "from": "P",
+                  "to": "G",
+                  "text": "200 processed",
+                  "style": "return"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "services/payment/app/services/payments.py:handle_webhook",
+    "services/payment/app/routers/public.py:stripe_webhook,payment_return",
+    "services/order/app/services/orders.py:apply_payment_status",
+    "services/order/app/routers/internal.py:payment_status"
+  ]
+}

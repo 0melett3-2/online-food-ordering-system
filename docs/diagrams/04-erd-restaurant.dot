@@ -1,9 +1,36 @@
 digraph G {
-graph [rankdir=LR, bgcolor="white", pad="0.25", nodesep="0.35", ranksep="0.6", fontname="DejaVu Sans", splines=polyline];
-node [shape=box,style="rounded,filled",fillcolor="#dbeafe",color="#173653",fontname="DejaVu Sans",fontsize=11,margin="0.15,0.09"];
-edge [color="#52738e",fontcolor="#20374d",fontname="DejaVu Sans",fontsize=9,arrowsize=.7];
-node [shape=plain];
-restaurants [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#173653" BGCOLOR="white"><TR><TD BGCOLOR="#dbeafe"><B>restaurants</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">PK id : BIGINT</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">name : VARCHAR(150)</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">address : VARCHAR(255)</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">phone : VARCHAR(20) ?</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">is_active : BOOLEAN</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">created_at : TIMESTAMPTZ</TD></TR></TABLE>>];
-menu_items [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#173653" BGCOLOR="white"><TR><TD BGCOLOR="#dbeafe"><B>menu_items</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">PK id : BIGINT</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">FK restaurant_id : BIGINT [IDX]</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">name : VARCHAR(150)</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">description : TEXT ?</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">price : INTEGER [CHECK &gt; 0]</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">is_available : BOOLEAN</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">created_at : TIMESTAMPTZ</TD></TR></TABLE>>];
-restaurants -> menu_items [label="1 : 0..*",arrowhead=crow];
+  graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=19,
+         fontcolor="#17324D", label="04 · ERD — Restaurant database", labelloc=t, labeljust=l,
+         pad="0.28", nodesep="0.55", ranksep="0.65", splines=polyline,
+         outputorder=edgesfirst, margin=0];
+  node [fontname="DejaVu Sans", fontsize=12, color="#17324D", fontcolor="#17324D",
+        shape=box, style="rounded,filled", fillcolor="#EEF5FA", penwidth=1.35,
+        margin="0.20,0.14"];
+  edge [fontname="DejaVu Sans", fontsize=12, color="#087F8C", fontcolor="#17324D",
+        penwidth=1.35, arrowsize=0.8];
+  restaurants [shape=plain, label=<<TABLE BORDER="1" COLOR="#17324D" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7">
+<TR><TD COLSPAN="3" BGCOLOR="#17324D" ALIGN="LEFT"><FONT COLOR="white" POINT-SIZE="15"><B>restaurants</B></FONT></TD></TR>
+<TR><TD PORT="id" ALIGN="LEFT" BGCOLOR="#EEF5FA">id</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA">BIGINT</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA">PK</TD></TR>
+<TR><TD PORT="name" ALIGN="LEFT" BGCOLOR="white">name</TD><TD ALIGN="LEFT" BGCOLOR="white">VARCHAR(150)</TD><TD ALIGN="LEFT" BGCOLOR="white"></TD></TR>
+<TR><TD PORT="address" ALIGN="LEFT" BGCOLOR="#EEF5FA">address</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA">VARCHAR(255)</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA"></TD></TR>
+<TR><TD PORT="phone" ALIGN="LEFT" BGCOLOR="white">phone</TD><TD ALIGN="LEFT" BGCOLOR="white">VARCHAR(20)</TD><TD ALIGN="LEFT" BGCOLOR="white">?</TD></TR>
+<TR><TD PORT="is_active" ALIGN="LEFT" BGCOLOR="#EEF5FA">is_active</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA">BOOLEAN</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA"></TD></TR>
+<TR><TD PORT="created_at" ALIGN="LEFT" BGCOLOR="white">created_at</TD><TD ALIGN="LEFT" BGCOLOR="white">TIMESTAMPTZ</TD><TD ALIGN="LEFT" BGCOLOR="white"></TD></TR>
+<TR><TD COLSPAN="3" ALIGN="LEFT" BGCOLOR="#E4F2F2">is_active: mặc định TRUE trong ứng dụng và DB</TD></TR>
+</TABLE>>];
+  menu_items [shape=plain, label=<<TABLE BORDER="1" COLOR="#17324D" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7">
+<TR><TD COLSPAN="3" BGCOLOR="#17324D" ALIGN="LEFT"><FONT COLOR="white" POINT-SIZE="15"><B>menu_items</B></FONT></TD></TR>
+<TR><TD PORT="id" ALIGN="LEFT" BGCOLOR="#EEF5FA">id</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA">BIGINT</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA">PK</TD></TR>
+<TR><TD PORT="restaurant_id" ALIGN="LEFT" BGCOLOR="white">restaurant_id</TD><TD ALIGN="LEFT" BGCOLOR="white">BIGINT</TD><TD ALIGN="LEFT" BGCOLOR="white">FK, IDX</TD></TR>
+<TR><TD PORT="name" ALIGN="LEFT" BGCOLOR="#EEF5FA">name</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA">VARCHAR(150)</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA"></TD></TR>
+<TR><TD PORT="description" ALIGN="LEFT" BGCOLOR="white">description</TD><TD ALIGN="LEFT" BGCOLOR="white">TEXT</TD><TD ALIGN="LEFT" BGCOLOR="white">?</TD></TR>
+<TR><TD PORT="price" ALIGN="LEFT" BGCOLOR="#EEF5FA">price</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA">INTEGER</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA">CHECK</TD></TR>
+<TR><TD PORT="is_available" ALIGN="LEFT" BGCOLOR="white">is_available</TD><TD ALIGN="LEFT" BGCOLOR="white">BOOLEAN</TD><TD ALIGN="LEFT" BGCOLOR="white"></TD></TR>
+<TR><TD PORT="created_at" ALIGN="LEFT" BGCOLOR="#EEF5FA">created_at</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA">TIMESTAMPTZ</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA"></TD></TR>
+<TR><TD COLSPAN="3" ALIGN="LEFT" BGCOLOR="#E4F2F2">CHECK price &gt; 0; price tính bằng VND<BR ALIGN="LEFT"/>is_available: mặc định TRUE trong ứng dụng và DB</TD></TR>
+</TABLE>>];
+  restaurants -> menu_items [dir=none, label="restaurants.id = menu_items.restaurant_id
+1 nhà hàng — 0..* món; mỗi món thuộc đúng 1 nhà hàng"];
+  legend [shape=box, style="rounded,filled", fillcolor="#F6F8FA", color="#B7C5D3", fontcolor="#526477", label="KÝ HIỆU VÀ PHẠM VI\nPK: khóa chính · FK: khóa ngoại trong cùng database · UQ: duy nhất · IDX: index riêng\nREF: tham chiếu logic sang service khác, không có FK · ?: cho phép NULL\nCột không có ? đều NOT NULL. Kiểu dữ liệu thể hiện PostgreSQL.\nid tự tăng; TIMESTAMPTZ = timestamp with time zone.\nFK restaurant_id không khai báo ON DELETE CASCADE."];
+  menu_items -> legend [style=invis];
 }

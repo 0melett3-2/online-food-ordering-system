@@ -1,0 +1,93 @@
+{
+  "id": "10b-seq-create-shipment",
+  "title": "10b · Tạo shipment sau khi đơn PAID · Phần 1/2",
+  "subtitle": "Bắt đầu · còn tiếp phần 2. Các nhánh alt chọn theo điều kiện; không thực hiện tuần tự mọi nhánh.",
+  "participants": [
+    {
+      "id": "P",
+      "label": "Payment"
+    },
+    {
+      "id": "O",
+      "label": "Order"
+    },
+    {
+      "id": "D",
+      "label": "Delivery"
+    },
+    {
+      "id": "DB",
+      "label": "Delivery DB"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "note",
+      "text": "Điều kiện đầu vào: Order đã COMMIT PAID từ callback SUCCEEDED với result=updated."
+    },
+    {
+      "kind": "message",
+      "from": "O",
+      "to": "O",
+      "text": "Đăng ký BackgroundTasks: create_shipment_with_retry",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "O",
+      "to": "P",
+      "text": "HTTP 200 callback",
+      "style": "return"
+    },
+    {
+      "kind": "group",
+      "label": "Sau khi Order gửi phản hồi; task nền được chạy · còn tiếp",
+      "steps": [
+        {
+          "kind": "message",
+          "from": "O",
+          "to": "D",
+          "text": "POST /internal/shipments\norder_id, address",
+          "style": "call"
+        },
+        {
+          "kind": "message",
+          "from": "D",
+          "to": "DB",
+          "text": "Tìm shipment theo order_id",
+          "style": "call"
+        },
+        {
+          "kind": "message",
+          "from": "DB",
+          "to": "D",
+          "text": "Có sẵn hoặc chưa tồn tại",
+          "style": "return"
+        },
+        {
+          "kind": "alt",
+          "branches": [
+            {
+              "label": "Đã tồn tại shipment",
+              "steps": [
+                {
+                  "kind": "message",
+                  "from": "D",
+                  "to": "O",
+                  "text": "200 · shipment hiện có",
+                  "style": "return"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "services/order/app/routers/internal.py:payment_status",
+    "services/order/app/services/orders.py:create_shipment_with_retry,tracking",
+    "services/order/app/config.py:Settings",
+    "services/delivery/app/services/shipments.py:create_shipment"
+  ]
+}

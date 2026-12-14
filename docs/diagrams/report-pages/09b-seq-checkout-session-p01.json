@@ -1,0 +1,107 @@
+{
+  "id": "09b-seq-checkout-session",
+  "title": "09b · Tạo một Checkout Session mới · Phần 1/2",
+  "subtitle": "Bắt đầu · còn tiếp phần 2. Các nhánh alt chọn theo điều kiện; không thực hiện tuần tự mọi nhánh.",
+  "participants": [
+    {
+      "id": "O",
+      "label": "Order"
+    },
+    {
+      "id": "P",
+      "label": "Payment"
+    },
+    {
+      "id": "DB",
+      "label": "Payment DB"
+    },
+    {
+      "id": "S",
+      "label": "Stripe API"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "message",
+      "from": "O",
+      "to": "P",
+      "text": "POST /internal/payments",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "P",
+      "to": "DB",
+      "text": "Advisory lock theo order_id;\nđọc payment / cancellation",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "DB",
+      "to": "P",
+      "text": "Không SUCCEEDED, không fence;\nkhông PENDING hiện hành",
+      "style": "return"
+    },
+    {
+      "kind": "note",
+      "text": "Payment kiểm tra lịch sử cũ và user_id/amount. Nhánh lỗi dừng tại kiểm tra tương ứng."
+    },
+    {
+      "kind": "message",
+      "from": "P",
+      "to": "DB",
+      "text": "INSERT PENDING + params + key;\nCOMMIT reservation",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "DB",
+      "to": "P",
+      "text": "payment_id; nhả khóa transaction",
+      "style": "return"
+    },
+    {
+      "kind": "message",
+      "from": "P",
+      "to": "DB",
+      "text": "Lấy lại khóa; đọc lại trạng thái\nvà cancellation fence",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "DB",
+      "to": "P",
+      "text": "Attempt vẫn được phép xử lý",
+      "style": "return"
+    },
+    {
+      "kind": "message",
+      "from": "P",
+      "to": "S",
+      "text": "StripeGateway → SDK:\ncreate_session(params, key đã lưu)",
+      "style": "call"
+    },
+    {
+      "kind": "alt",
+      "branches": [
+        {
+          "label": "Stripe xác nhận open + unpaid + có URL · còn tiếp",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "S",
+              "to": "P",
+              "text": "session_id, URL, expires_at",
+              "style": "return"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "services/payment/app/services/payments.py:_lock_order,_reserve,_materialize,create_payment",
+    "services/payment/app/clients/stripe_gateway.py:StripeGateway.create_session",
+    "services/payment/app/models.py:Payment"
+  ]
+}

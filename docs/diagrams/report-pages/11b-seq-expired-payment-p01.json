@@ -1,0 +1,84 @@
+{
+  "id": "11b-seq-expired-payment",
+  "title": "11b · Webhook hết hạn và chống sự kiện cũ · Phần 1/3",
+  "subtitle": "Bắt đầu · còn tiếp phần 2. Các nhánh alt chọn theo điều kiện; không thực hiện tuần tự mọi nhánh.",
+  "participants": [
+    {
+      "id": "S",
+      "label": "Stripe"
+    },
+    {
+      "id": "G",
+      "label": "Gateway"
+    },
+    {
+      "id": "P",
+      "label": "Payment"
+    },
+    {
+      "id": "O",
+      "label": "Order"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "message",
+      "from": "S",
+      "to": "G",
+      "text": "POST webhook\ncheckout.session.expired",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "G",
+      "to": "P",
+      "text": "POST /payments/webhook/stripe\nGiữ nguyên body và chữ ký",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "P",
+      "to": "P",
+      "text": "Xác minh chữ ký, tìm payment;\nkhóa order_id, kiểm tra event_id",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "P",
+      "to": "P",
+      "text": "Nếu PENDING: đổi FAILED;\nevent processed=false; COMMIT",
+      "style": "call"
+    },
+    {
+      "kind": "alt",
+      "branches": [
+        {
+          "label": "Payment FAILED và là attempt mới nhất · còn tiếp",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "O",
+              "text": "PATCH payment-status\nFAILED + payment_id",
+              "style": "call"
+            },
+            {
+              "kind": "message",
+              "from": "O",
+              "to": "O",
+              "text": "Khóa dòng; xét trạng thái đơn\nvà current_payment_id",
+              "style": "call"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "services/payment/app/services/payments.py:handle_webhook,current_payment_status",
+    "services/order/app/services/orders.py:apply_payment_status",
+    "services/payment/app/clients/order.py:OrderClient.report_payment",
+    "services/order/tests/test_reliability.py:test_old_failed_callback_does_not_change_new_pending_order",
+    "services/payment/tests/test_reliability.py:test_old_failed_callback_retry_not_forwarded_after_new_attempt"
+  ]
+}

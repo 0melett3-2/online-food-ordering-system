@@ -1,0 +1,91 @@
+{
+  "id": "08-seq-auth",
+  "title": "08 · Đăng nhập và xác thực JWT · Phần 1/2",
+  "subtitle": "Bắt đầu · còn tiếp phần 2. Các nhánh alt chọn theo điều kiện; không thực hiện tuần tự mọi nhánh.",
+  "participants": [
+    {
+      "id": "U",
+      "label": "Người dùng"
+    },
+    {
+      "id": "G",
+      "label": "Gateway"
+    },
+    {
+      "id": "A",
+      "label": "Auth"
+    },
+    {
+      "id": "D",
+      "label": "auth_db"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "group",
+      "label": "Đăng nhập hợp lệ",
+      "steps": [
+        {
+          "kind": "message",
+          "from": "U",
+          "to": "G",
+          "text": "POST /auth/login\nemail, password",
+          "style": "call"
+        },
+        {
+          "kind": "message",
+          "from": "G",
+          "to": "A",
+          "text": "POST /auth/login",
+          "style": "call"
+        },
+        {
+          "kind": "message",
+          "from": "A",
+          "to": "D",
+          "text": "SELECT user theo email",
+          "style": "call"
+        },
+        {
+          "kind": "message",
+          "from": "D",
+          "to": "A",
+          "text": "User và password_hash",
+          "style": "return"
+        },
+        {
+          "kind": "message",
+          "from": "A",
+          "to": "A",
+          "text": "Kiểm tra bcrypt;\nđúng thì ký JWT HS256",
+          "style": "call"
+        },
+        {
+          "kind": "message",
+          "from": "A",
+          "to": "G",
+          "text": "access_token, expires_in",
+          "style": "return"
+        },
+        {
+          "kind": "message",
+          "from": "G",
+          "to": "U",
+          "text": "200 · TokenOut",
+          "style": "return"
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "text": "Đăng nhập sai: 401 INVALID_CREDENTIALS. Email không tồn tại vẫn kiểm tra dummy_hash; cùng thông báo lỗi."
+    }
+  ],
+  "sources": [
+    "services/auth/app/routers/public.py:login,me",
+    "services/auth/app/services/users.py:authenticate",
+    "services/auth/app/security.py:verify_password,create_access_token",
+    "gateway/app/proxy.py:authenticate,forward_headers",
+    "gateway/app/security.py:decode_token"
+  ]
+}

@@ -1,0 +1,158 @@
+{
+  "id": "09b-seq-checkout-session",
+  "title": "09b · Tạo một Checkout Session mới",
+  "subtitle": "Nhánh chưa có payment PENDING; các nhánh dùng lại và đối soát xem hình 11 và ghi chú.",
+  "participants": [
+    {
+      "id": "O",
+      "label": "Order"
+    },
+    {
+      "id": "P",
+      "label": "Payment"
+    },
+    {
+      "id": "DB",
+      "label": "Payment DB"
+    },
+    {
+      "id": "S",
+      "label": "Stripe API"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "message",
+      "from": "O",
+      "to": "P",
+      "text": "POST /internal/payments",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "P",
+      "to": "DB",
+      "text": "Advisory lock theo order_id;\nđọc payment / cancellation",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "DB",
+      "to": "P",
+      "text": "Không SUCCEEDED, không fence;\nkhông PENDING hiện hành",
+      "style": "return"
+    },
+    {
+      "kind": "note",
+      "text": "Payment kiểm tra lịch sử cũ và user_id/amount. Nhánh lỗi dừng tại kiểm tra tương ứng."
+    },
+    {
+      "kind": "message",
+      "from": "P",
+      "to": "DB",
+      "text": "INSERT PENDING + params + key;\nCOMMIT reservation",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "DB",
+      "to": "P",
+      "text": "payment_id; nhả khóa transaction",
+      "style": "return"
+    },
+    {
+      "kind": "message",
+      "from": "P",
+      "to": "DB",
+      "text": "Lấy lại khóa; đọc lại trạng thái\nvà cancellation fence",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "DB",
+      "to": "P",
+      "text": "Attempt vẫn được phép xử lý",
+      "style": "return"
+    },
+    {
+      "kind": "message",
+      "from": "P",
+      "to": "S",
+      "text": "StripeGateway → SDK:\ncreate_session(params, key đã lưu)",
+      "style": "call"
+    },
+    {
+      "kind": "alt",
+      "branches": [
+        {
+          "label": "Stripe xác nhận open + unpaid + có URL",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "S",
+              "to": "P",
+              "text": "session_id, URL, expires_at",
+              "style": "return"
+            },
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "DB",
+              "text": "Lưu session_id, URL, expires_at;\nCOMMIT trước phản hồi",
+              "style": "call"
+            },
+            {
+              "kind": "message",
+              "from": "DB",
+              "to": "P",
+              "text": "Đã lưu bền",
+              "style": "return"
+            },
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "O",
+              "text": "201 · payment_id, checkout_url",
+              "style": "return"
+            }
+          ]
+        },
+        {
+          "label": "Lỗi / timeout, kết quả tạo có thể chưa rõ",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "S",
+              "to": "P",
+              "text": "Lỗi SDK / kết nối",
+              "style": "return"
+            },
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "DB",
+              "text": "ROLLBACK thay đổi chưa commit;\nreservation đã lưu vẫn còn",
+              "style": "call"
+            },
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "O",
+              "text": "Lỗi; chưa cấp phiên mới",
+              "style": "return"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "text": "Lần gọi lại: dùng đúng params + idempotency_key đã lưu nếu chưa có session_id.\nNếu đã có ID thì retrieve; kết quả chưa rõ hoặc reservation chưa có ID ≥23 giờ → cần đối soát."
+    }
+  ],
+  "sources": [
+    "services/payment/app/services/payments.py:_lock_order,_reserve,_materialize,create_payment",
+    "services/payment/app/clients/stripe_gateway.py:StripeGateway.create_session",
+    "services/payment/app/models.py:Payment"
+  ]
+}

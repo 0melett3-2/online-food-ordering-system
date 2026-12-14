@@ -1,0 +1,85 @@
+{
+  "id": "13b-seq-tracking",
+  "title": "13b · Xem tracking và tạo bù Shipment · Phần 2/3",
+  "subtitle": "Tiếp phần 1 · còn tiếp phần 3. Các nhánh alt chọn theo điều kiện; không thực hiện tuần tự mọi nhánh.",
+  "participants": [
+    {
+      "id": "U",
+      "label": "Customer / Admin"
+    },
+    {
+      "id": "G",
+      "label": "Gateway"
+    },
+    {
+      "id": "O",
+      "label": "Order"
+    },
+    {
+      "id": "D",
+      "label": "Delivery"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "alt",
+      "branches": [
+        {
+          "label": "Đơn đã thanh toán hoặc đang/đã giao · tiếp · còn tiếp",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "D",
+              "to": "O",
+              "text": "200 Shipment + events\nhoặc 404 SHIPMENT_NOT_FOUND",
+              "style": "return"
+            },
+            {
+              "kind": "alt",
+              "branches": [
+                {
+                  "label": "Đã có shipment",
+                  "steps": [
+                    {
+                      "kind": "message",
+                      "from": "O",
+                      "to": "O",
+                      "text": "Ghép shipment vào TrackingOut",
+                      "style": "call"
+                    }
+                  ]
+                },
+                {
+                  "label": "Thiếu shipment và Order = PAID · còn tiếp",
+                  "steps": [
+                    {
+                      "kind": "message",
+                      "from": "O",
+                      "to": "D",
+                      "text": "POST /internal/shipments\norder_id, address",
+                      "style": "call"
+                    },
+                    {
+                      "kind": "message",
+                      "from": "D",
+                      "to": "D",
+                      "text": "Nếu chưa có: tạo CREATED + event, COMMIT;\nđã có thì trả lại shipment",
+                      "style": "call"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "services/order/app/services/orders.py:tracking,get_order",
+    "services/order/app/clients/delivery.py:DeliveryClient.get_shipment,create_shipment",
+    "services/delivery/app/services/shipments.py:create_shipment",
+    "services/order/tests/test_payment_flow.py:test_shipment_failure_keeps_order_paid_and_tracking_self_heals",
+    "services/order/tests/test_payment_flow.py:test_tracking_permissions_and_delivery_down"
+  ]
+}

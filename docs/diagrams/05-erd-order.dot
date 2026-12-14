@@ -1,9 +1,44 @@
 digraph G {
-graph [rankdir=LR, bgcolor="white", pad="0.25", nodesep="0.35", ranksep="0.6", fontname="DejaVu Sans", splines=polyline];
-node [shape=box,style="rounded,filled",fillcolor="#dbeafe",color="#173653",fontname="DejaVu Sans",fontsize=11,margin="0.15,0.09"];
-edge [color="#52738e",fontcolor="#20374d",fontname="DejaVu Sans",fontsize=9,arrowsize=.7];
-node [shape=plain];
-orders [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#173653" BGCOLOR="white"><TR><TD BGCOLOR="#dbeafe"><B>orders</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">PK id : BIGINT</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">REF user_id : BIGINT [IDX]</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">REF restaurant_id : BIGINT</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">REF current_payment_id : BIGINT ?</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">status : VARCHAR(20) [IDX]</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">subtotal : INTEGER</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">shipping_fee : INTEGER</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">total_amount : INTEGER</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">delivery_address : VARCHAR(255)</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">note : VARCHAR(255) ?</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">created_at : TIMESTAMPTZ</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">updated_at : TIMESTAMPTZ</TD></TR></TABLE>>];
-order_items [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#173653" BGCOLOR="white"><TR><TD BGCOLOR="#dbeafe"><B>order_items</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">PK id : BIGINT</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">FK order_id : BIGINT [IDX]</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">REF menu_item_id : BIGINT</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">item_name : VARCHAR(150)</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">unit_price : INTEGER</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">quantity : INTEGER [CHECK 1..20]</TD></TR></TABLE>>];
-orders -> order_items [label="1 : 0..*\nON DELETE CASCADE",arrowhead=crow];
+  graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=19,
+         fontcolor="#17324D", label="05 · ERD — Order database", labelloc=t, labeljust=l,
+         pad="0.28", nodesep="0.55", ranksep="0.65", splines=polyline,
+         outputorder=edgesfirst, margin=0];
+  node [fontname="DejaVu Sans", fontsize=12, color="#17324D", fontcolor="#17324D",
+        shape=box, style="rounded,filled", fillcolor="#EEF5FA", penwidth=1.35,
+        margin="0.20,0.14"];
+  edge [fontname="DejaVu Sans", fontsize=12, color="#087F8C", fontcolor="#17324D",
+        penwidth=1.35, arrowsize=0.8];
+  orders [shape=plain, label=<<TABLE BORDER="1" COLOR="#17324D" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7">
+<TR><TD COLSPAN="3" BGCOLOR="#17324D" ALIGN="LEFT"><FONT COLOR="white" POINT-SIZE="15"><B>orders</B></FONT></TD></TR>
+<TR><TD PORT="id" ALIGN="LEFT" BGCOLOR="#EEF5FA">id</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA">BIGINT</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA">PK</TD></TR>
+<TR><TD PORT="user_id" ALIGN="LEFT" BGCOLOR="white">user_id</TD><TD ALIGN="LEFT" BGCOLOR="white">BIGINT</TD><TD ALIGN="LEFT" BGCOLOR="white">REF, IDX</TD></TR>
+<TR><TD PORT="restaurant_id" ALIGN="LEFT" BGCOLOR="#EEF5FA">restaurant_id</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA">BIGINT</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA">REF</TD></TR>
+<TR><TD PORT="status" ALIGN="LEFT" BGCOLOR="white">status</TD><TD ALIGN="LEFT" BGCOLOR="white">VARCHAR(20)</TD><TD ALIGN="LEFT" BGCOLOR="white">IDX</TD></TR>
+<TR><TD PORT="current_payment_id" ALIGN="LEFT" BGCOLOR="#EEF5FA">current_payment_id</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA">BIGINT</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA">REF, ?</TD></TR>
+<TR><TD PORT="subtotal" ALIGN="LEFT" BGCOLOR="white">subtotal</TD><TD ALIGN="LEFT" BGCOLOR="white">INTEGER</TD><TD ALIGN="LEFT" BGCOLOR="white"></TD></TR>
+<TR><TD PORT="shipping_fee" ALIGN="LEFT" BGCOLOR="#EEF5FA">shipping_fee</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA">INTEGER</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA"></TD></TR>
+<TR><TD PORT="total_amount" ALIGN="LEFT" BGCOLOR="white">total_amount</TD><TD ALIGN="LEFT" BGCOLOR="white">INTEGER</TD><TD ALIGN="LEFT" BGCOLOR="white"></TD></TR>
+<TR><TD PORT="delivery_address" ALIGN="LEFT" BGCOLOR="#EEF5FA">delivery_address</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA">VARCHAR(255)</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA"></TD></TR>
+<TR><TD PORT="note" ALIGN="LEFT" BGCOLOR="white">note</TD><TD ALIGN="LEFT" BGCOLOR="white">VARCHAR(255)</TD><TD ALIGN="LEFT" BGCOLOR="white">?</TD></TR>
+<TR><TD PORT="created_at" ALIGN="LEFT" BGCOLOR="#EEF5FA">created_at</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA">TIMESTAMPTZ</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA"></TD></TR>
+<TR><TD PORT="updated_at" ALIGN="LEFT" BGCOLOR="white">updated_at</TD><TD ALIGN="LEFT" BGCOLOR="white">TIMESTAMPTZ</TD><TD ALIGN="LEFT" BGCOLOR="white"></TD></TR>
+<TR><TD COLSPAN="3" ALIGN="LEFT" BGCOLOR="#E4F2F2">subtotal, shipping_fee, total_amount: VND</TD></TR>
+</TABLE>>];
+  order_items [shape=plain, label=<<TABLE BORDER="1" COLOR="#17324D" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7">
+<TR><TD COLSPAN="3" BGCOLOR="#17324D" ALIGN="LEFT"><FONT COLOR="white" POINT-SIZE="15"><B>order_items</B></FONT></TD></TR>
+<TR><TD PORT="id" ALIGN="LEFT" BGCOLOR="#EEF5FA">id</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA">BIGINT</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA">PK</TD></TR>
+<TR><TD PORT="order_id" ALIGN="LEFT" BGCOLOR="white">order_id</TD><TD ALIGN="LEFT" BGCOLOR="white">BIGINT</TD><TD ALIGN="LEFT" BGCOLOR="white">FK, IDX</TD></TR>
+<TR><TD PORT="menu_item_id" ALIGN="LEFT" BGCOLOR="#EEF5FA">menu_item_id</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA">BIGINT</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA">REF</TD></TR>
+<TR><TD PORT="item_name" ALIGN="LEFT" BGCOLOR="white">item_name</TD><TD ALIGN="LEFT" BGCOLOR="white">VARCHAR(150)</TD><TD ALIGN="LEFT" BGCOLOR="white"></TD></TR>
+<TR><TD PORT="unit_price" ALIGN="LEFT" BGCOLOR="#EEF5FA">unit_price</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA">INTEGER</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA"></TD></TR>
+<TR><TD PORT="quantity" ALIGN="LEFT" BGCOLOR="white">quantity</TD><TD ALIGN="LEFT" BGCOLOR="white">INTEGER</TD><TD ALIGN="LEFT" BGCOLOR="white">CHECK</TD></TR>
+<TR><TD COLSPAN="3" ALIGN="LEFT" BGCOLOR="#E4F2F2">CHECK quantity BETWEEN 1 AND 20<BR ALIGN="LEFT"/>item_name, unit_price: snapshot khi đặt đơn<BR ALIGN="LEFT"/>unit_price: VND</TD></TR>
+</TABLE>>];
+  {rank=same; orders; order_items;}
+  orders -> order_items [dir=none, label="1 — 0..*
+FK order_id → orders.id
+ON DELETE CASCADE", minlen=2];
+  rules [shape=box, style="rounded,filled", fillcolor="#F6F8FA", color="#B7C5D3", fontcolor="#526477", label="RÀNG BUỘC VÀ THAM CHIẾU\nuser_id → Auth.users.id; restaurant_id → Restaurant.restaurants.id\nmenu_item_id → Restaurant.menu_items.id; current_payment_id → Payment.payments.id\nCác tham chiếu trên chỉ là ID; không có JOIN hoặc FK xuyên database.\nBội số trong hình là ràng buộc DB. API tạo đơn yêu cầu 1–20 dòng món,\nkhông trùng menu_item_id; tổng tiền và giá được tính tại service.\nstatus được kiểm soát bởi ứng dụng, không có CHECK enum trong DB."];
+  legend [shape=box, style="rounded,filled", fillcolor="#F6F8FA", color="#B7C5D3", fontcolor="#526477", label="KÝ HIỆU VÀ PHẠM VI\nPK: khóa chính · FK: khóa ngoại trong cùng database · UQ: duy nhất · IDX: index riêng\nREF: tham chiếu logic sang service khác, không có FK · ?: cho phép NULL\nCột không có ? đều NOT NULL. Kiểu dữ liệu thể hiện PostgreSQL.\nid tự tăng; TIMESTAMPTZ = timestamp with time zone.\nupdated_at: default/onupdate UTC ở ứng dụng, không phải trigger DB."];
+  orders -> rules [style=invis]; order_items -> rules [style=invis]; rules -> legend [style=invis];
 }

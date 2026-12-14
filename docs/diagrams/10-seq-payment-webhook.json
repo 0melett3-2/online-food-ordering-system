@@ -1,96 +1,155 @@
 {
+  "id": "10-seq-payment-webhook",
+  "title": "10 · Webhook thanh toán thành công",
+  "subtitle": "Stripe → ngrok/Gateway → Payment; nhánh completed có payment_status=paid.",
   "participants": [
-    "Customer",
-    "Stripe",
-    "Gateway",
-    "Payment",
-    "Order",
-    "Delivery"
+    {
+      "id": "S",
+      "label": "Stripe"
+    },
+    {
+      "id": "G",
+      "label": "Gateway\nqua ngrok"
+    },
+    {
+      "id": "P",
+      "label": "Payment"
+    },
+    {
+      "id": "O",
+      "label": "Order"
+    }
   ],
-  "messages": [
-    [
-      "Customer",
-      "Stripe",
-      "Open checkout URL; test card",
-      "call"
-    ],
-    [
-      "Stripe",
-      "Gateway",
-      "POST /payments/webhook/stripe",
-      "call"
-    ],
-    [
-      "Gateway",
-      "Payment",
-      "Raw body + Stripe-Signature",
-      "call"
-    ],
-    [
-      "Payment",
-      "Payment",
-      "Verify signature, identity, amount",
-      "call"
-    ],
-    [
-      "Payment",
-      "Payment",
-      "Lock; store SUCCEEDED + event; commit",
-      "call"
-    ],
-    [
-      "Payment",
-      "Order",
-      "PATCH /internal/orders/{id}/payment-status",
-      "call"
-    ],
-    [
-      "Order",
-      "Order",
-      "Row lock; commit PAID",
-      "call"
-    ],
-    [
-      "Order",
-      "Payment",
-      "200 updated",
-      "return"
-    ],
-    [
-      "Order",
-      "Delivery",
-      "Background: POST /internal/shipments",
-      "call"
-    ],
-    [
-      "Delivery",
-      "Order",
-      "201 CREATED / 200 existing",
-      "return"
-    ],
-    [
-      "Payment",
-      "Payment",
-      "Mark event processed; commit",
-      "call"
-    ],
-    [
-      "Payment",
-      "Gateway",
-      "200 processed",
-      "return"
-    ],
-    [
-      "Gateway",
-      "Stripe",
-      "200 OK",
-      "return"
-    ],
-    [
-      "Stripe",
-      "Customer",
-      "Redirect to /payments/return",
-      "return"
-    ]
+  "steps": [
+    {
+      "kind": "message",
+      "from": "S",
+      "to": "G",
+      "text": "POST /payments/webhook/stripe\nraw body + Stripe-Signature",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "G",
+      "to": "P",
+      "text": "Chuyển tiếp body và chữ ký",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "P",
+      "to": "P",
+      "text": "Xác minh chữ ký; tìm attempt; kiểm tra sự kiện",
+      "style": "call"
+    },
+    {
+      "kind": "ref",
+      "text": "Sai chữ ký → 400; event đã processed → 200 duplicate.\nNhánh trả sớm và retry webhook được tách ở hình 10c."
+    },
+    {
+      "kind": "group",
+      "label": "Sự kiện hợp lệ, cần xử lý",
+      "steps": [
+        {
+          "kind": "message",
+          "from": "P",
+          "to": "P",
+          "text": "Khóa theo order_id; ghi SUCCEEDED + event processed=false; COMMIT",
+          "style": "call"
+        },
+        {
+          "kind": "message",
+          "from": "P",
+          "to": "O",
+          "text": "PATCH /internal/orders/\n{order_id}/payment-status\nSUCCEEDED, payment_id",
+          "style": "call"
+        },
+        {
+          "kind": "alt",
+          "branches": [
+            {
+              "label": "Order xử lý được callback",
+              "steps": [
+                {
+                  "kind": "message",
+                  "from": "O",
+                  "to": "O",
+                  "text": "Khóa + đọc lại đơn; COMMIT khi chuyển PAID; nếu bỏ qua thì ROLLBACK",
+                  "style": "call"
+                },
+                {
+                  "kind": "message",
+                  "from": "O",
+                  "to": "P",
+                  "text": "200 · updated hoặc ignored",
+                  "style": "return"
+                },
+                {
+                  "kind": "message",
+                  "from": "P",
+                  "to": "P",
+                  "text": "Lấy lại khóa; đánh dấu event processed=true; COMMIT",
+                  "style": "call"
+                },
+                {
+                  "kind": "message",
+                  "from": "P",
+                  "to": "G",
+                  "text": "200 processed",
+                  "style": "return"
+                },
+                {
+                  "kind": "message",
+                  "from": "G",
+                  "to": "S",
+                  "text": "200 processed",
+                  "style": "return"
+                }
+              ]
+            },
+            {
+              "label": "Payment không nhận 200 sau các lần thử",
+              "steps": [
+                {
+                  "kind": "message",
+                  "from": "P",
+                  "to": "P",
+                  "text": "Giữ processed=false; payment đã COMMIT SUCCEEDED",
+                  "style": "call"
+                },
+                {
+                  "kind": "message",
+                  "from": "P",
+                  "to": "G",
+                  "text": "500 order_unreachable",
+                  "style": "return"
+                },
+                {
+                  "kind": "message",
+                  "from": "G",
+                  "to": "S",
+                  "text": "500 · Stripe có thể gửi lại",
+                  "style": "return"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "text": "Order chỉ lên lịch tạo shipment khi result=updated và status=SUCCEEDED; xem 10b.\nKhông chờ shipment hoàn tất để Payment đánh dấu event processed."
+    },
+    {
+      "kind": "note",
+      "text": "Redirect trình duyệt tới /payments/return độc lập với webhook, không có thứ tự cố định.\nTrang return chỉ hiển thị thông báo; không đọc DB và không xác nhận đã thanh toán."
+    }
+  ],
+  "sources": [
+    "services/payment/app/services/payments.py:handle_webhook",
+    "services/payment/app/routers/public.py:stripe_webhook,payment_return",
+    "services/order/app/services/orders.py:apply_payment_status",
+    "services/order/app/routers/internal.py:payment_status"
   ]
 }

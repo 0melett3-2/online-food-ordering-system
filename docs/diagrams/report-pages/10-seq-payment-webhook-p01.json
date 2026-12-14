@@ -1,0 +1,69 @@
+{
+  "id": "10-seq-payment-webhook",
+  "title": "10 · Webhook thanh toán thành công · Phần 1/3",
+  "subtitle": "Bắt đầu · còn tiếp phần 2. Các nhánh alt chọn theo điều kiện; không thực hiện tuần tự mọi nhánh.",
+  "participants": [
+    {
+      "id": "S",
+      "label": "Stripe"
+    },
+    {
+      "id": "G",
+      "label": "Gateway\nqua ngrok"
+    },
+    {
+      "id": "P",
+      "label": "Payment"
+    },
+    {
+      "id": "O",
+      "label": "Order"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "message",
+      "from": "S",
+      "to": "G",
+      "text": "POST /payments/webhook/stripe\nraw body + Stripe-Signature",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "G",
+      "to": "P",
+      "text": "Chuyển tiếp body và chữ ký",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "P",
+      "to": "P",
+      "text": "Xác minh chữ ký; tìm attempt; kiểm tra sự kiện",
+      "style": "call"
+    },
+    {
+      "kind": "ref",
+      "text": "Sai chữ ký → 400; event đã processed → 200 duplicate.\nNhánh trả sớm và retry webhook được tách ở hình 10c."
+    },
+    {
+      "kind": "group",
+      "label": "Sự kiện hợp lệ, cần xử lý · còn tiếp",
+      "steps": [
+        {
+          "kind": "message",
+          "from": "P",
+          "to": "P",
+          "text": "Khóa theo order_id; ghi SUCCEEDED + event processed=false; COMMIT",
+          "style": "call"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "services/payment/app/services/payments.py:handle_webhook",
+    "services/payment/app/routers/public.py:stripe_webhook,payment_return",
+    "services/order/app/services/orders.py:apply_payment_status",
+    "services/order/app/routers/internal.py:payment_status"
+  ]
+}

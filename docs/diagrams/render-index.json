@@ -1,0 +1,359 @@
+[
+  {
+    "id": "01-use-case",
+    "source": "01-use-case.dot",
+    "report_pages": [
+      {
+        "stem": "01-use-case",
+        "svg": "report-pages/01-use-case.svg"
+      }
+    ]
+  },
+  {
+    "id": "02-architecture",
+    "source": "02-architecture.dot",
+    "report_pages": [
+      {
+        "stem": "02-architecture",
+        "svg": "report-pages/02-architecture.svg"
+      }
+    ]
+  },
+  {
+    "id": "02b-internal-calls",
+    "source": "02b-internal-calls.dot",
+    "report_pages": [
+      {
+        "stem": "02b-internal-calls",
+        "svg": "report-pages/02b-internal-calls.svg"
+      }
+    ]
+  },
+  {
+    "id": "03-erd-auth",
+    "source": "03-erd-auth.dot",
+    "report_pages": [
+      {
+        "stem": "03-erd-auth",
+        "svg": "report-pages/03-erd-auth.svg"
+      }
+    ]
+  },
+  {
+    "id": "04-erd-restaurant",
+    "source": "04-erd-restaurant.dot",
+    "report_pages": [
+      {
+        "stem": "04-erd-restaurant",
+        "svg": "report-pages/04-erd-restaurant.svg"
+      }
+    ]
+  },
+  {
+    "id": "05-erd-order",
+    "source": "05-erd-order.dot",
+    "report_pages": [
+      {
+        "stem": "05-erd-order",
+        "svg": "report-pages/05-erd-order.svg"
+      }
+    ]
+  },
+  {
+    "id": "06-erd-payment",
+    "source": "06-erd-payment.dot",
+    "report_pages": [
+      {
+        "stem": "06-erd-payment",
+        "svg": "report-pages/06-erd-payment.svg"
+      }
+    ]
+  },
+  {
+    "id": "07-erd-delivery",
+    "source": "07-erd-delivery.dot",
+    "report_pages": [
+      {
+        "stem": "07-erd-delivery",
+        "svg": "report-pages/07-erd-delivery.svg"
+      }
+    ]
+  },
+  {
+    "id": "08-seq-auth",
+    "source": "08-seq-auth.json",
+    "report_pages": [
+      {
+        "stem": "08-seq-auth-p01",
+        "svg": "report-pages/08-seq-auth-p01.svg",
+        "height_px": 1048
+      },
+      {
+        "stem": "08-seq-auth-p02",
+        "svg": "report-pages/08-seq-auth-p02.svg",
+        "height_px": 1051
+      }
+    ]
+  },
+  {
+    "id": "09-seq-create-order",
+    "source": "09-seq-create-order.json",
+    "report_pages": [
+      {
+        "stem": "09-seq-create-order-p01",
+        "svg": "report-pages/09-seq-create-order-p01.svg",
+        "height_px": 1094
+      },
+      {
+        "stem": "09-seq-create-order-p02",
+        "svg": "report-pages/09-seq-create-order-p02.svg",
+        "height_px": 1162
+      }
+    ]
+  },
+  {
+    "id": "09b-seq-checkout-session",
+    "source": "09b-seq-checkout-session.json",
+    "report_pages": [
+      {
+        "stem": "09b-seq-checkout-session-p01",
+        "svg": "report-pages/09b-seq-checkout-session-p01.svg",
+        "height_px": 1249
+      },
+      {
+        "stem": "09b-seq-checkout-session-p02",
+        "svg": "report-pages/09b-seq-checkout-session-p02.svg",
+        "height_px": 1056
+      }
+    ]
+  },
+  {
+    "id": "10-seq-payment-webhook",
+    "source": "10-seq-payment-webhook.json",
+    "report_pages": [
+      {
+        "stem": "10-seq-payment-webhook-p01",
+        "svg": "report-pages/10-seq-payment-webhook-p01.svg",
+        "height_px": 960
+      },
+      {
+        "stem": "10-seq-payment-webhook-p02",
+        "svg": "report-pages/10-seq-payment-webhook-p02.svg",
+        "height_px": 1018
+      },
+      {
+        "stem": "10-seq-payment-webhook-p03",
+        "svg": "report-pages/10-seq-payment-webhook-p03.svg",
+        "height_px": 1133
+      }
+    ]
+  },
+  {
+    "id": "10b-seq-create-shipment",
+    "source": "10b-seq-create-shipment.json",
+    "report_pages": [
+      {
+        "stem": "10b-seq-create-shipment-p01",
+        "svg": "report-pages/10b-seq-create-shipment-p01.svg",
+        "height_px": 1077
+      },
+      {
+        "stem": "10b-seq-create-shipment-p02",
+        "svg": "report-pages/10b-seq-create-shipment-p02.svg",
+        "height_px": 1052
+      }
+    ]
+  },
+  {
+    "id": "10c-seq-webhook-retry",
+    "source": "10c-seq-webhook-retry.json",
+    "report_pages": [
+      {
+        "stem": "10c-seq-webhook-retry-p01",
+        "svg": "report-pages/10c-seq-webhook-retry-p01.svg",
+        "height_px": 1076
+      },
+      {
+        "stem": "10c-seq-webhook-retry-p02",
+        "svg": "report-pages/10c-seq-webhook-retry-p02.svg",
+        "height_px": 1042
+      }
+    ]
+  },
+  {
+    "id": "11-seq-retry",
+    "source": "11-seq-retry.json",
+    "report_pages": [
+      {
+        "stem": "11-seq-retry-p01",
+        "svg": "report-pages/11-seq-retry-p01.svg",
+        "height_px": 1059
+      },
+      {
+        "stem": "11-seq-retry-p02",
+        "svg": "report-pages/11-seq-retry-p02.svg",
+        "height_px": 928
+      },
+      {
+        "stem": "11-seq-retry-p03",
+        "svg": "report-pages/11-seq-retry-p03.svg",
+        "height_px": 949
+      }
+    ]
+  },
+  {
+    "id": "11b-seq-expired-payment",
+    "source": "11b-seq-expired-payment.json",
+    "report_pages": [
+      {
+        "stem": "11b-seq-expired-payment-p01",
+        "svg": "report-pages/11b-seq-expired-payment-p01.svg",
+        "height_px": 1147
+      },
+      {
+        "stem": "11b-seq-expired-payment-p02",
+        "svg": "report-pages/11b-seq-expired-payment-p02.svg",
+        "height_px": 1209
+      },
+      {
+        "stem": "11b-seq-expired-payment-p03",
+        "svg": "report-pages/11b-seq-expired-payment-p03.svg",
+        "height_px": 1106
+      }
+    ]
+  },
+  {
+    "id": "12-seq-cancel",
+    "source": "12-seq-cancel.json",
+    "report_pages": [
+      {
+        "stem": "12-seq-cancel-p01",
+        "svg": "report-pages/12-seq-cancel-p01.svg",
+        "height_px": 1184
+      },
+      {
+        "stem": "12-seq-cancel-p02",
+        "svg": "report-pages/12-seq-cancel-p02.svg",
+        "height_px": 1229
+      }
+    ]
+  },
+  {
+    "id": "12b-seq-expire-fence",
+    "source": "12b-seq-expire-fence.json",
+    "report_pages": [
+      {
+        "stem": "12b-seq-expire-fence-p01",
+        "svg": "report-pages/12b-seq-expire-fence-p01.svg",
+        "height_px": 1162
+      },
+      {
+        "stem": "12b-seq-expire-fence-p02",
+        "svg": "report-pages/12b-seq-expire-fence-p02.svg",
+        "height_px": 905
+      },
+      {
+        "stem": "12b-seq-expire-fence-p03",
+        "svg": "report-pages/12b-seq-expire-fence-p03.svg",
+        "height_px": 1027
+      }
+    ]
+  },
+  {
+    "id": "13-seq-delivery",
+    "source": "13-seq-delivery.json",
+    "report_pages": [
+      {
+        "stem": "13-seq-delivery-p01",
+        "svg": "report-pages/13-seq-delivery-p01.svg",
+        "height_px": 1235
+      },
+      {
+        "stem": "13-seq-delivery-p02",
+        "svg": "report-pages/13-seq-delivery-p02.svg",
+        "height_px": 1149
+      },
+      {
+        "stem": "13-seq-delivery-p03",
+        "svg": "report-pages/13-seq-delivery-p03.svg",
+        "height_px": 997
+      },
+      {
+        "stem": "13-seq-delivery-p04",
+        "svg": "report-pages/13-seq-delivery-p04.svg",
+        "height_px": 1000
+      }
+    ]
+  },
+  {
+    "id": "13b-seq-tracking",
+    "source": "13b-seq-tracking.json",
+    "report_pages": [
+      {
+        "stem": "13b-seq-tracking-p01",
+        "svg": "report-pages/13b-seq-tracking-p01.svg",
+        "height_px": 970
+      },
+      {
+        "stem": "13b-seq-tracking-p02",
+        "svg": "report-pages/13b-seq-tracking-p02.svg",
+        "height_px": 1027
+      },
+      {
+        "stem": "13b-seq-tracking-p03",
+        "svg": "report-pages/13b-seq-tracking-p03.svg",
+        "height_px": 1074
+      }
+    ]
+  },
+  {
+    "id": "14-state-order",
+    "source": "14-state-order.dot",
+    "report_pages": [
+      {
+        "stem": "14-state-order",
+        "svg": "report-pages/14-state-order.svg"
+      }
+    ]
+  },
+  {
+    "id": "15-state-payment",
+    "source": "15-state-payment.dot",
+    "report_pages": [
+      {
+        "stem": "15-state-payment",
+        "svg": "report-pages/15-state-payment.svg"
+      }
+    ]
+  },
+  {
+    "id": "16-state-shipment",
+    "source": "16-state-shipment.dot",
+    "report_pages": [
+      {
+        "stem": "16-state-shipment",
+        "svg": "report-pages/16-state-shipment.svg"
+      }
+    ]
+  },
+  {
+    "id": "17-deployment",
+    "source": "17-deployment.dot",
+    "report_pages": [
+      {
+        "stem": "17-deployment",
+        "svg": "report-pages/17-deployment.svg"
+      }
+    ]
+  },
+  {
+    "id": "18-component",
+    "source": "18-component.dot",
+    "report_pages": [
+      {
+        "stem": "18-component",
+        "svg": "report-pages/18-component.svg"
+      }
+    ]
+  }
+]

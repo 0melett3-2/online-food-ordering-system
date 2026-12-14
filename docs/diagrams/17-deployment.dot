@@ -1,6 +1,47 @@
-digraph G {
-graph [rankdir=TB, bgcolor="white", pad="0.25", nodesep="0.35", ranksep="0.6", fontname="DejaVu Sans", splines=polyline];
-node [shape=box,style="rounded,filled",fillcolor="#dbeafe",color="#173653",fontname="DejaVu Sans",fontsize=11,margin="0.15,0.09"];
-edge [color="#52738e",fontcolor="#20374d",fontname="DejaVu Sans",fontsize=9,arrowsize=.7];
-internet [label="Internet client / Stripe",fillcolor="#fff0ce"]; stripe [label="Stripe Checkout API",fillcolor="#fff0ce"]; subgraph cluster_host {label="Windows host / Docker Desktop";style=rounded;color="#8ca4b8";fontname="DejaVu Sans"; ng [label="ngrok CLI\nHTTPS -> 127.0.0.1:8000",fillcolor="#eef2f6"]; local [label="Local operator\nSwagger / monitoring",fillcolor="#eef2f6"]; subgraph cluster_net {label="Compose backend network (13 containers)";style=rounded;color="#8ca4b8";fontname="DejaVu Sans"; gw [label="Gateway\n127.0.0.1:8000 -> :8000"]; apps [label="5 FastAPI containers\n127.0.0.1:8001-8005 -> :8000"]; db [shape=cylinder,label="5 PostgreSQL 16 containers\n5 named DB volumes\nNo host port",fillcolor="#dff3eb"]; prom [label="Prometheus :9090\n127.0.0.1:9090\nmetrics_token secret",fillcolor="#fff0ce"]; graf [label="Grafana :3000\n127.0.0.1:3000",fillcolor="#fff0ce"]; gw -> apps [label="REST"]; apps -> db [label="1 service : 1 DB"]; prom -> gw [label="scrape + Bearer"]; prom -> apps [label="scrape /metrics"]; graf -> prom [label="PromQL"]; } ng -> gw; local -> gw; local -> graf; local -> prom; } internet -> ng; apps -> stripe [label="Payment only",constraint=false];
+digraph Deployment {
+  graph [rankdir=TB,bgcolor="white",pad="0.3",nodesep="0.32",ranksep="0.45",fontname="DejaVu Sans",fontsize=19,fontcolor="#17324D",label="17 · Triển khai Docker Compose và ngrok CLI",labelloc=t,splines=polyline,compound=true];
+  node [shape=box,style="rounded,filled",fillcolor="#EEF5FA",fontname="DejaVu Sans",fontsize=12,color="#17324D",fontcolor="#17324D",margin="0.17,0.13",penwidth=1.2];
+  edge [fontname="DejaVu Sans",fontsize=11,color="#61798E",fontcolor="#17324D",arrowsize=0.75,penwidth=1.1];
+  client [label="Client Internet\nSwagger / Postman / browser",fillcolor="#E4F3F1"];
+  stripe [label="Stripe\nCheckout + webhook",fillcolor="#FFF4D8"];
+  cloud [label="ngrok Cloud\nHTTPS public endpoint",fillcolor="#F4F7FA"];
+  {rank=same;client;stripe;}
+  client -> cloud [label="HTTPS API"];
+  stripe -> cloud [label="HTTPS webhook"];
+  subgraph cluster_host {
+    label="«device» Máy phát triển Windows";labeljust=l;fontsize=15;color="#7893A9";style=rounded;margin=22;
+    ngrok [label="«process» ngrok CLI\nChạy ngoài Docker\nforward → localhost:8000",fillcolor="#E4F3F1"];
+    subgraph cluster_docker {
+      label="«executionEnvironment» Docker Engine / Compose · network: backend";labelloc=b;fontsize=13;color="#B4C4D1";style=rounded;margin=20;
+      gateway [label="«container»\ngateway\n127.0.0.1:8000 → :8000",fillcolor="#D9EBF7"];
+      auth [label="«container»\nauth-service\n127.0.0.1:8001 → :8000"];
+      restaurant [label="«container»\nrestaurant-service\n127.0.0.1:8002 → :8000"];
+      order [label="«container»\norder-service\n127.0.0.1:8003 → :8000"];
+      payment [label="«container»\npayment-service\n127.0.0.1:8004 → :8000"];
+      delivery [label="«container»\ndelivery-service\n127.0.0.1:8005 → :8000"];
+      {rank=same;auth;restaurant;order;payment;delivery;}
+      adb [shape=cylinder,label="«container»\nauth-db\nauth_db · :5432",fillcolor="#F5FAF6"];
+      rdb [shape=cylinder,label="«container»\nrestaurant-db\nrestaurant_db · :5432",fillcolor="#F5FAF6"];
+      odb [shape=cylinder,label="«container»\norder-db\norder_db · :5432",fillcolor="#F5FAF6"];
+      pdb [shape=cylinder,label="«container»\npayment-db\npayment_db · :5432",fillcolor="#F5FAF6"];
+      ddb [shape=cylinder,label="«container»\ndelivery-db\ndelivery_db · :5432",fillcolor="#F5FAF6"];
+      {rank=same;adb;rdb;odb;pdb;ddb;}
+      gateway -> {auth restaurant order payment delivery} [label=""];
+      auth -> adb; restaurant -> rdb; order -> odb; payment -> pdb; delivery -> ddb;
+      prom [label="«container»\nprometheus\n127.0.0.1:9090 → :9090\nScrape mỗi 5 giây",fillcolor="#E4F3F1"];
+      grafana [label="«container»\ngrafana\n127.0.0.1:3000 → :3000\nDatasource Prometheus",fillcolor="#E4F3F1"];
+      targets [shape=note,label="6 endpoint /metrics trong backend\ngateway:8000 · auth-service:8000\nrestaurant-service:8000 · order-service:8000\npayment-service:8000 · delivery-service:8000",fillcolor="#F7FAFC",fontsize=11,color="#CBD5DF"];
+      {rank=same;grafana;prom;targets;}
+      adb -> grafana [style=invis];odb -> prom [style=invis];ddb -> targets [style=invis];
+      grafana -> prom [label="query HTTP",color="#087F8C",fontcolor="#087F8C"];
+      prom -> targets [label="GET /metrics",color="#087F8C",fontcolor="#087F8C"];
+      volumes [shape=note,label="7 named volumes (không phải container)\l5 DB: auth_db_data · restaurant_db_data · order_db_data · payment_db_data · delivery_db_data\lMonitoring: prometheus_data · grafana_data\l",fillcolor="#F7FAFC",color="#CBD5DF",fontsize=11];
+      prom -> volumes [style=invis];
+    }
+    ngrok -> gateway [label="HTTP qua cổng host 8000"];
+  }
+  cloud -> ngrok [label="qua tunnel do agent duy trì"];
+  payment -> stripe [label="Stripe SDK / HTTPS",constraint=false,color="#087F8C",fontcolor="#087F8C"];
+  note [shape=note,fillcolor="#F7FAFC",color="#CBD5DF",fontsize=11,label="Bản mặc định: 13 container = 6 ứng dụng + 5 PostgreSQL 16 + 2 monitoring.\lDB không publish cổng host; mọi cổng được publish đều bind 127.0.0.1.\lPrometheus dùng Bearer METRICS_TOKEN khi scrape Gateway; hình gom 6 endpoint, không thêm container.\lTùy chọn Compose profile public thay ngrok CLI bằng container ngrok → gateway:8000 (14 container).\lMũi tên là chiều yêu cầu / truy vấn; hình lược bỏ REST nội bộ (xem 02b).\l"];
+  volumes -> note [style=invis];
 }

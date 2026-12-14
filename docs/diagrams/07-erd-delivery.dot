@@ -1,9 +1,37 @@
 digraph G {
-graph [rankdir=LR, bgcolor="white", pad="0.25", nodesep="0.35", ranksep="0.6", fontname="DejaVu Sans", splines=polyline];
-node [shape=box,style="rounded,filled",fillcolor="#dbeafe",color="#173653",fontname="DejaVu Sans",fontsize=11,margin="0.15,0.09"];
-edge [color="#52738e",fontcolor="#20374d",fontname="DejaVu Sans",fontsize=9,arrowsize=.7];
-node [shape=plain];
-shipments [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#173653" BGCOLOR="white"><TR><TD BGCOLOR="#dbeafe"><B>shipments</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">PK id : BIGINT</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">UQ / REF order_id : BIGINT</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">address : VARCHAR(255)</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">distance_km : INTEGER</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">shipping_fee : INTEGER</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">status : VARCHAR(20) [IDX]</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">created_at : TIMESTAMPTZ</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">updated_at : TIMESTAMPTZ</TD></TR></TABLE>>];
-shipment_events [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#173653" BGCOLOR="white"><TR><TD BGCOLOR="#dbeafe"><B>shipment_events</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">PK id : BIGINT</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">FK shipment_id : BIGINT [IDX]</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">status : VARCHAR(20)</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">note : VARCHAR(255) ?</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">created_at : TIMESTAMPTZ</TD></TR></TABLE>>];
-shipments -> shipment_events [label="1 : 0..*\nON DELETE CASCADE",arrowhead=crow];
+  graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=19,
+         fontcolor="#17324D", label="07 · ERD — Delivery database", labelloc=t, labeljust=l,
+         pad="0.28", nodesep="0.55", ranksep="0.65", splines=polyline,
+         outputorder=edgesfirst, margin=0];
+  node [fontname="DejaVu Sans", fontsize=12, color="#17324D", fontcolor="#17324D",
+        shape=box, style="rounded,filled", fillcolor="#EEF5FA", penwidth=1.35,
+        margin="0.20,0.14"];
+  edge [fontname="DejaVu Sans", fontsize=12, color="#087F8C", fontcolor="#17324D",
+        penwidth=1.35, arrowsize=0.8];
+  shipments [shape=plain, label=<<TABLE BORDER="1" COLOR="#17324D" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7">
+<TR><TD COLSPAN="3" BGCOLOR="#17324D" ALIGN="LEFT"><FONT COLOR="white" POINT-SIZE="15"><B>shipments</B></FONT></TD></TR>
+<TR><TD PORT="id" ALIGN="LEFT" BGCOLOR="#EEF5FA">id</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA">BIGINT</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA">PK</TD></TR>
+<TR><TD PORT="order_id" ALIGN="LEFT" BGCOLOR="white">order_id</TD><TD ALIGN="LEFT" BGCOLOR="white">BIGINT</TD><TD ALIGN="LEFT" BGCOLOR="white">REF, UQ</TD></TR>
+<TR><TD PORT="address" ALIGN="LEFT" BGCOLOR="#EEF5FA">address</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA">VARCHAR(255)</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA"></TD></TR>
+<TR><TD PORT="distance_km" ALIGN="LEFT" BGCOLOR="white">distance_km</TD><TD ALIGN="LEFT" BGCOLOR="white">INTEGER</TD><TD ALIGN="LEFT" BGCOLOR="white"></TD></TR>
+<TR><TD PORT="shipping_fee" ALIGN="LEFT" BGCOLOR="#EEF5FA">shipping_fee</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA">INTEGER</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA"></TD></TR>
+<TR><TD PORT="status" ALIGN="LEFT" BGCOLOR="white">status</TD><TD ALIGN="LEFT" BGCOLOR="white">VARCHAR(20)</TD><TD ALIGN="LEFT" BGCOLOR="white">IDX</TD></TR>
+<TR><TD PORT="created_at" ALIGN="LEFT" BGCOLOR="#EEF5FA">created_at</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA">TIMESTAMPTZ</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA"></TD></TR>
+<TR><TD PORT="updated_at" ALIGN="LEFT" BGCOLOR="white">updated_at</TD><TD ALIGN="LEFT" BGCOLOR="white">TIMESTAMPTZ</TD><TD ALIGN="LEFT" BGCOLOR="white"></TD></TR>
+<TR><TD COLSPAN="3" ALIGN="LEFT" BGCOLOR="#E4F2F2">shipping_fee: VND; distance_km: km giả lập</TD></TR>
+</TABLE>>];
+  shipment_events [shape=plain, label=<<TABLE BORDER="1" COLOR="#17324D" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7">
+<TR><TD COLSPAN="3" BGCOLOR="#17324D" ALIGN="LEFT"><FONT COLOR="white" POINT-SIZE="15"><B>shipment_events</B></FONT></TD></TR>
+<TR><TD PORT="id" ALIGN="LEFT" BGCOLOR="#EEF5FA">id</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA">BIGINT</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA">PK</TD></TR>
+<TR><TD PORT="shipment_id" ALIGN="LEFT" BGCOLOR="white">shipment_id</TD><TD ALIGN="LEFT" BGCOLOR="white">BIGINT</TD><TD ALIGN="LEFT" BGCOLOR="white">FK, IDX</TD></TR>
+<TR><TD PORT="status" ALIGN="LEFT" BGCOLOR="#EEF5FA">status</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA">VARCHAR(20)</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA"></TD></TR>
+<TR><TD PORT="note" ALIGN="LEFT" BGCOLOR="white">note</TD><TD ALIGN="LEFT" BGCOLOR="white">VARCHAR(255)</TD><TD ALIGN="LEFT" BGCOLOR="white">?</TD></TR>
+<TR><TD PORT="created_at" ALIGN="LEFT" BGCOLOR="#EEF5FA">created_at</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA">TIMESTAMPTZ</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA"></TD></TR>
+</TABLE>>];
+  shipments -> shipment_events [dir=none, label="shipments.id = shipment_events.shipment_id
+1 shipment — 0..* sự kiện; mỗi sự kiện thuộc đúng 1 shipment
+ON DELETE CASCADE"];
+  rules [shape=box, style="rounded,filled", fillcolor="#F6F8FA", color="#B7C5D3", fontcolor="#526477", label="QUY TẮC ÁP DỤNG\norder_id → Order.orders.id chỉ là tham chiếu logic.\nUNIQUE(order_id) bảo đảm tối đa một shipment cho mỗi đơn.\nỨng dụng ghi sự kiện CREATED khi tạo shipment; không phải CHECK của DB.\nstatus được kiểm soát bởi ứng dụng, không có CHECK enum trong DB."];
+  legend [shape=box, style="rounded,filled", fillcolor="#F6F8FA", color="#B7C5D3", fontcolor="#526477", label="KÝ HIỆU VÀ PHẠM VI\nPK: khóa chính · FK: khóa ngoại trong cùng database · UQ: duy nhất · IDX: index riêng\nREF: tham chiếu logic sang service khác, không có FK · ?: cho phép NULL\nCột không có ? đều NOT NULL. Kiểu dữ liệu thể hiện PostgreSQL.\nid tự tăng; TIMESTAMPTZ = timestamp with time zone.\nupdated_at: default/onupdate UTC ở ứng dụng, không phải trigger DB."];
+  shipment_events -> rules [style=invis]; rules -> legend [style=invis];
 }

@@ -1,0 +1,62 @@
+[
+  {
+    "diagram": "03-erd-auth",
+    "tables": [
+      "users"
+    ],
+    "columns_checked": 6,
+    "model_columns_types_nullability_PK_FK_UQ_IDX": "MATCH"
+  },
+  {
+    "diagram": "04-erd-restaurant",
+    "tables": [
+      "restaurants",
+      "menu_items"
+    ],
+    "columns_checked": 13,
+    "model_columns_types_nullability_PK_FK_UQ_IDX": "MATCH"
+  },
+  {
+    "diagram": "05-erd-order",
+    "tables": [
+      "orders",
+      "order_items"
+    ],
+    "columns_checked": 18,
+    "model_columns_types_nullability_PK_FK_UQ_IDX": "MATCH"
+  },
+  {
+    "diagram": "06-erd-payment",
+    "tables": [
+      "payments",
+      "payment_events",
+      "payment_cancellations"
+    ],
+    "columns_checked": 21,
+    "model_columns_types_nullability_PK_FK_UQ_IDX": "MATCH"
+  },
+  {
+    "diagram": "07-erd-delivery",
+    "tables": [
+      "shipments",
+      "shipment_events"
+    ],
+    "columns_checked": 13,
+    "model_columns_types_nullability_PK_FK_UQ_IDX": "MATCH"
+  },
+  {
+    "diagram": "14-state-order",
+    "business_edges_checked": 6,
+    "transitions": "MATCH"
+  },
+  {
+    "diagram": "15-state-payment",
+    "business_edges_checked": 5,
+    "transitions": "MATCH"
+  },
+  {
+    "diagram": "16-state-shipment",
+    "business_edges_checked": 3,
+    "transitions": "MATCH"
+  }
+]

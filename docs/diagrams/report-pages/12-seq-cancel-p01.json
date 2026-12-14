@@ -1,0 +1,94 @@
+{
+  "id": "12-seq-cancel",
+  "title": "12 · Hủy đơn PENDING · Phần 1/2",
+  "subtitle": "Bắt đầu · còn tiếp phần 2. Các nhánh alt chọn theo điều kiện; không thực hiện tuần tự mọi nhánh.",
+  "participants": [
+    {
+      "id": "C",
+      "label": "Customer"
+    },
+    {
+      "id": "G",
+      "label": "Gateway"
+    },
+    {
+      "id": "O",
+      "label": "Order"
+    },
+    {
+      "id": "P",
+      "label": "Payment"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "message",
+      "from": "C",
+      "to": "G",
+      "text": "POST /orders/{order_id}/cancel\nBearer JWT",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "G",
+      "to": "O",
+      "text": "Xác minh JWT; chuyển tiếp\nyêu cầu và danh tính",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "O",
+      "to": "O",
+      "text": "Khóa dòng; kiểm tra chủ đơn\nvà status = PENDING",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "O",
+      "to": "P",
+      "text": "POST /internal/payments/\n{order_id}/expire",
+      "style": "call"
+    },
+    {
+      "kind": "ref",
+      "text": "Đóng Checkout và ghi dấu hủy — xem hình 12b. Payment ghi dấu hủy kể cả khi chưa có payment."
+    },
+    {
+      "kind": "alt",
+      "branches": [
+        {
+          "label": "Payment xác nhận an toàn · còn tiếp",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "O",
+              "text": "200 · cancelled\nhoặc nothing_to_expire",
+              "style": "return"
+            },
+            {
+              "kind": "message",
+              "from": "O",
+              "to": "O",
+              "text": "PENDING → CANCELLED; COMMIT",
+              "style": "call"
+            },
+            {
+              "kind": "message",
+              "from": "O",
+              "to": "G",
+              "text": "200 · Order CANCELLED",
+              "style": "return"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "services/order/app/routers/public.py:cancel_order",
+    "services/order/app/services/orders.py:cancel_order",
+    "services/order/app/clients/payment.py:PaymentClient.expire",
+    "services/payment/app/services/payments.py:expire_for_order"
+  ]
+}

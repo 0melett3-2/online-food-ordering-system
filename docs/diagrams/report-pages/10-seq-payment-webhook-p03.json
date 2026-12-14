@@ -1,0 +1,88 @@
+{
+  "id": "10-seq-payment-webhook",
+  "title": "10 · Webhook thanh toán thành công · Phần 3/3",
+  "subtitle": "Tiếp phần 2 · hết sơ đồ. Các nhánh alt chọn theo điều kiện; không thực hiện tuần tự mọi nhánh.",
+  "participants": [
+    {
+      "id": "S",
+      "label": "Stripe"
+    },
+    {
+      "id": "G",
+      "label": "Gateway\nqua ngrok"
+    },
+    {
+      "id": "P",
+      "label": "Payment"
+    },
+    {
+      "id": "O",
+      "label": "Order"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "group",
+      "label": "Sự kiện hợp lệ, cần xử lý · tiếp",
+      "steps": [
+        {
+          "kind": "alt",
+          "branches": [
+            {
+              "label": "Order xử lý được callback · tiếp",
+              "steps": [
+                {
+                  "kind": "message",
+                  "from": "G",
+                  "to": "S",
+                  "text": "200 processed",
+                  "style": "return"
+                }
+              ]
+            },
+            {
+              "label": "Payment không nhận 200 sau các lần thử",
+              "steps": [
+                {
+                  "kind": "message",
+                  "from": "P",
+                  "to": "P",
+                  "text": "Giữ processed=false; payment đã COMMIT SUCCEEDED",
+                  "style": "call"
+                },
+                {
+                  "kind": "message",
+                  "from": "P",
+                  "to": "G",
+                  "text": "500 order_unreachable",
+                  "style": "return"
+                },
+                {
+                  "kind": "message",
+                  "from": "G",
+                  "to": "S",
+                  "text": "500 · Stripe có thể gửi lại",
+                  "style": "return"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "text": "Order chỉ lên lịch tạo shipment khi result=updated và status=SUCCEEDED; xem 10b.\nKhông chờ shipment hoàn tất để Payment đánh dấu event processed."
+    },
+    {
+      "kind": "note",
+      "text": "Redirect trình duyệt tới /payments/return độc lập với webhook, không có thứ tự cố định.\nTrang return chỉ hiển thị thông báo; không đọc DB và không xác nhận đã thanh toán."
+    }
+  ],
+  "sources": [
+    "services/payment/app/services/payments.py:handle_webhook",
+    "services/payment/app/routers/public.py:stripe_webhook,payment_return",
+    "services/order/app/services/orders.py:apply_payment_status",
+    "services/order/app/routers/internal.py:payment_status"
+  ]
+}

@@ -1,10 +1,34 @@
-digraph G {
-graph [rankdir=TB, bgcolor="white", pad="0.25", nodesep="0.35", ranksep="0.6", fontname="DejaVu Sans", splines=polyline];
-node [shape=box,style="rounded,filled",fillcolor="#dbeafe",color="#173653",fontname="DejaVu Sans",fontsize=11,margin="0.15,0.09"];
-edge [color="#52738e",fontcolor="#20374d",fontname="DejaVu Sans",fontsize=9,arrowsize=.7];
-client [label="Swagger / Postman",fillcolor="#eef2f6"]; stripe [label="Stripe Test Mode",fillcolor="#fff0ce"]; tunnel [label="ngrok HTTPS",fillcolor="#eef2f6"]; gw [label="API Gateway\nJWT / allowlist / proxy"]; client -> tunnel; stripe -> tunnel [label="webhook"]; tunnel -> gw;
-subgraph cluster_app {label="";color="#8ca4b8";style=rounded; fontname="DejaVu Sans"; auth [label="Auth"]; rest [label="Restaurant"]; ord [label="Order\nOrchestrator",fillcolor="#dff3eb"]; pay [label="Payment"]; del [label="Delivery"]; {rank=same; auth; rest; ord; pay; del}}
-gw -> {auth rest ord pay del}; ord -> rest [label="lookup"]; ord -> pay [label="create / expire"]; ord -> del [label="quote / shipment / tracking",dir=both]; pay -> ord [label="payment status",constraint=false]; pay -> stripe [label="Checkout API",constraint=false];
-node [shape=cylinder,fillcolor="#dff3eb"]; adb [label="auth_db"]; rdb [label="restaurant_db"]; odb [label="order_db"]; pdb [label="payment_db"]; ddb [label="delivery_db"]; auth -> adb; rest -> rdb; ord -> odb; pay -> pdb; del -> ddb;
-{rank=same; adb; rdb; odb; pdb; ddb}
+digraph Architecture {
+  graph [rankdir=TB, bgcolor="white", pad="0.3", nodesep="0.35", ranksep="0.65", fontname="DejaVu Sans", fontsize=19, fontcolor="#17324D", label="02 · Điểm vào hệ thống và quyền sở hữu dữ liệu", labelloc=t, splines=polyline, compound=true];
+  node [shape=box, style="rounded,filled", fillcolor="#EEF5FA", fontname="DejaVu Sans", fontsize=12, color="#17324D", fontcolor="#17324D", margin="0.16,0.12", penwidth=1.2];
+  edge [fontname="DejaVu Sans", fontsize=11, color="#61798E", fontcolor="#17324D", arrowsize=0.75, penwidth=1.2];
+  stripe [label="Stripe Test Mode\nCheckout API + webhook", fillcolor="#FFF4D8"];
+  client [label="Client\nSwagger UI / Postman\nTrình duyệt Checkout",fillcolor="#E4F3F1"];
+  {rank=same;stripe;client;}
+  tunnel [label="ngrok\nHTTPS công khai → localhost:8000",fillcolor="#F4F7FA"];
+  gateway [label="API Gateway\nAllowlist · JWT · proxy HTTPX async\nBỏ header định danh do client tự gắn", fillcolor="#D9EBF7", penwidth=1.8];
+  client -> tunnel [label="REST qua HTTPS"];
+  stripe -> tunnel [label="POST webhook\nStripe-Signature"];
+  tunnel -> gateway [label="chuyển tiếp HTTP"];
+  client -> stripe [label="mở checkout_url", constraint=false, color="#087F8C", fontcolor="#087F8C"];
+  subgraph cluster_services {
+    labelloc=b; label="5 service nghiệp vụ · FastAPI · dữ liệu tách biệt"; fontsize=14; color="#B4C4D1"; style=rounded; margin=20;
+    auth [label="Auth\n/auth/*"];
+    restaurant [label="Restaurant\n/restaurants/*\n/menu-items/*"];
+    order [label="Order\n/orders/*\nĐiều phối nghiệp vụ",fillcolor="#E4F3F1"];
+    payment [label="Payment\n/payments/*\nChữ ký webhook"];
+    delivery [label="Delivery\n/shipments/*"];
+    {rank=same;auth;restaurant;order;payment;delivery;}
+    adb [shape=cylinder,label="auth_db",fillcolor="#F5FAF6"];
+    rdb [shape=cylinder,label="restaurant_db",fillcolor="#F5FAF6"];
+    odb [shape=cylinder,label="order_db",fillcolor="#F5FAF6"];
+    pdb [shape=cylinder,label="payment_db",fillcolor="#F5FAF6"];
+    ddb [shape=cylinder,label="delivery_db",fillcolor="#F5FAF6"];
+    {rank=same;adb;rdb;odb;pdb;ddb;}
+    auth -> adb; restaurant -> rdb; order -> odb; payment -> pdb; delivery -> ddb;
+  }
+  gateway -> {auth restaurant order payment delivery} [label=""];
+  payment -> stripe [label="Stripe SDK / HTTPS\ncreate · retrieve · expire",constraint=false,color="#087F8C",fontcolor="#087F8C",minlen=3];
+  notes [shape=note,fillcolor="#F7FAFC",color="#CBD5DF",fontsize=11,label="Cách đọc\l• Mũi tên biểu diễn chiều khởi tạo lời gọi; phản hồi được lược bỏ.\l• JWT áp dụng theo route; webhook dùng chữ ký Stripe, không dùng JWT.\l• REST giữa các service: xem hình 02b. Prometheus / Grafana: xem hình 17.\l• Mỗi service chỉ truy cập DB của mình; ID liên service là tham chiếu logic.\l"];
+  odb -> notes [style=invis];
 }

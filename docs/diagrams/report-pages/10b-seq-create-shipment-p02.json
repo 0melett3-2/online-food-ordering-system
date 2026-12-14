@@ -1,0 +1,83 @@
+{
+  "id": "10b-seq-create-shipment",
+  "title": "10b · Tạo shipment sau khi đơn PAID · Phần 2/2",
+  "subtitle": "Tiếp phần 1 · hết sơ đồ. Các nhánh alt chọn theo điều kiện; không thực hiện tuần tự mọi nhánh.",
+  "participants": [
+    {
+      "id": "P",
+      "label": "Payment"
+    },
+    {
+      "id": "O",
+      "label": "Order"
+    },
+    {
+      "id": "D",
+      "label": "Delivery"
+    },
+    {
+      "id": "DB",
+      "label": "Delivery DB"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "group",
+      "label": "Sau khi Order gửi phản hồi; task nền được chạy · tiếp",
+      "steps": [
+        {
+          "kind": "alt",
+          "branches": [
+            {
+              "label": "Chưa có shipment",
+              "steps": [
+                {
+                  "kind": "message",
+                  "from": "D",
+                  "to": "D",
+                  "text": "Tính lại báo giá giả lập từ địa chỉ",
+                  "style": "call"
+                },
+                {
+                  "kind": "message",
+                  "from": "D",
+                  "to": "DB",
+                  "text": "INSERT shipment CREATED + event;\nCOMMIT (UNIQUE order_id)",
+                  "style": "call"
+                },
+                {
+                  "kind": "message",
+                  "from": "DB",
+                  "to": "D",
+                  "text": "Shipment và event đã lưu",
+                  "style": "return"
+                },
+                {
+                  "kind": "message",
+                  "from": "D",
+                  "to": "O",
+                  "text": "201 · shipment CREATED",
+                  "style": "return"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "text": "Order thử tối đa 3 lần, chờ 1 rồi 2 giây theo cấu hình mặc định.\nNếu tất cả thất bại: ghi log; đơn vẫn PAID. GET tracking có thể thử tạo lại (13b)."
+    },
+    {
+      "kind": "note",
+      "text": "Task nền không phải hàng đợi bền vững. Thời điểm kết thúc task không được\nsắp thứ tự với HTTP 200 webhook gửi về Stripe; hai việc tiếp tục độc lập."
+    }
+  ],
+  "sources": [
+    "services/order/app/routers/internal.py:payment_status",
+    "services/order/app/services/orders.py:create_shipment_with_retry,tracking",
+    "services/order/app/config.py:Settings",
+    "services/delivery/app/services/shipments.py:create_shipment"
+  ]
+}

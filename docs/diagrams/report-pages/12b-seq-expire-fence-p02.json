@@ -1,0 +1,78 @@
+{
+  "id": "12b-seq-expire-fence",
+  "title": "12b · Đóng Checkout và ghi dấu hủy · Phần 2/3",
+  "subtitle": "Tiếp phần 1 · còn tiếp phần 3. Các nhánh alt chọn theo điều kiện; không thực hiện tuần tự mọi nhánh.",
+  "participants": [
+    {
+      "id": "O",
+      "label": "Order"
+    },
+    {
+      "id": "P",
+      "label": "Payment"
+    },
+    {
+      "id": "S",
+      "label": "Stripe"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "alt",
+      "branches": [
+        {
+          "label": "Có payment PENDING · tiếp · còn tiếp",
+          "steps": [
+            {
+              "kind": "alt",
+              "branches": [
+                {
+                  "label": "open và unpaid · tiếp",
+                  "steps": [
+                    {
+                      "kind": "message",
+                      "from": "S",
+                      "to": "P",
+                      "text": "Đóng phiên thành công",
+                      "style": "return"
+                    }
+                  ]
+                },
+                {
+                  "label": "expired và unpaid",
+                  "steps": [
+                    {
+                      "kind": "message",
+                      "from": "P",
+                      "to": "P",
+                      "text": "Phiên đã đóng, chưa thu tiền",
+                      "style": "call"
+                    }
+                  ]
+                },
+                {
+                  "label": "paid",
+                  "steps": [
+                    {
+                      "kind": "message",
+                      "from": "P",
+                      "to": "O",
+                      "text": "409 · Đã thu tiền; dừng nhánh",
+                      "style": "return"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "services/payment/app/services/payments.py:expire_for_order,_materialize,_check_legacy_history",
+    "services/payment/app/models.py:PaymentCancellation",
+    "services/payment/tests/test_reliability.py:test_cancel_fence_blocks_delayed_create_even_if_no_payment_exists",
+    "services/payment/tests/test_reliability.py:test_cancel_recovers_uncertain_create_and_closes_it"
+  ]
+}

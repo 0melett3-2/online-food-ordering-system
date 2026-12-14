@@ -1,0 +1,543 @@
+[
+  {
+    "id": "01-use-case",
+    "source": "01-use-case.dot",
+    "report_pages": [
+      {
+        "stem": "01-use-case",
+        "svg": "report-pages/01-use-case.svg"
+      }
+    ],
+    "title": "Ca sử dụng và quyền theo vai trò",
+    "caption": "Guest, Customer, Admin và Stripe có vai trò riêng. Customer chỉ thao tác đơn của mình; Admin quản trị danh mục và Shipment. Một số association chung được ghi trong chú thích để giảm giao cắt.",
+    "sources": [
+      "gateway/app/rules.py",
+      "services/order/app/routers/public.py",
+      "services/restaurant/app/routers/public.py",
+      "services/delivery/app/routers/public.py"
+    ]
+  },
+  {
+    "id": "02-architecture",
+    "source": "02-architecture.dot",
+    "report_pages": [
+      {
+        "stem": "02-architecture",
+        "svg": "report-pages/02-architecture.svg"
+      }
+    ],
+    "title": "Điểm vào hệ thống và quyền sở hữu dữ liệu",
+    "caption": "Client và webhook đi qua ngrok/Gateway; Payment gọi Stripe SDK trực tiếp. Mỗi service sở hữu một PostgreSQL riêng. Các lời gọi nội bộ được tách sang hình 02b; monitoring ở hình 17.",
+    "sources": [
+      "docker-compose.yml",
+      "gateway/app/proxy.py",
+      "gateway/app/routes.py"
+    ]
+  },
+  {
+    "id": "02b-internal-calls",
+    "source": "02b-internal-calls.dot",
+    "report_pages": [
+      {
+        "stem": "02b-internal-calls",
+        "svg": "report-pages/02b-internal-calls.svg"
+      }
+    ],
+    "title": "Lời gọi REST nội bộ và callback",
+    "caption": "Order điều phối Restaurant, Payment, Delivery. Hai callback Payment → Order và Delivery → Order là các HTTP request mới. Mỗi nhóm mũi tên có endpoint đầy đủ, gồm cả API current của Payment.",
+    "sources": [
+      "services/order/app/clients/payment.py",
+      "services/order/app/clients/delivery.py",
+      "services/order/app/clients/restaurant.py",
+      "services/payment/app/clients/order.py",
+      "services/delivery/app/clients/order.py"
+    ]
+  },
+  {
+    "id": "03-erd-auth",
+    "source": "03-erd-auth.dot",
+    "report_pages": [
+      {
+        "stem": "03-erd-auth",
+        "svg": "report-pages/03-erd-auth.svg"
+      }
+    ],
+    "title": "ERD Auth",
+    "caption": "Bảng users có email unique, hash mật khẩu, role với CHECK customer/admin. Timestamp được đặt ở ứng dụng. Không thể tự đăng ký admin qua API.",
+    "sources": [
+      "services/auth/app/models.py"
+    ]
+  },
+  {
+    "id": "04-erd-restaurant",
+    "source": "04-erd-restaurant.dot",
+    "report_pages": [
+      {
+        "stem": "04-erd-restaurant",
+        "svg": "report-pages/04-erd-restaurant.svg"
+      }
+    ],
+    "title": "ERD Restaurant",
+    "caption": "restaurants sở hữu menu_items bằng FK nội bộ. Giá là INTEGER > 0. is_active và is_available khác nhau; FK restaurant_id không có ON DELETE CASCADE.",
+    "sources": [
+      "services/restaurant/app/models.py"
+    ]
+  },
+  {
+    "id": "05-erd-order",
+    "source": "05-erd-order.dot",
+    "report_pages": [
+      {
+        "stem": "05-erd-order",
+        "svg": "report-pages/05-erd-order.svg"
+      }
+    ],
+    "title": "ERD Order",
+    "caption": "Order lưu snapshot tên và giá món, cùng current_payment_id. Các ID thuộc Auth, Restaurant, Payment là REF, không phải FK xuyên database. 0..* là cardinality DB; API tạo đơn yêu cầu 1–20 dòng.",
+    "sources": [
+      "services/order/app/models.py",
+      "services/order/app/migrations.py",
+      "services/order/app/schemas.py"
+    ]
+  },
+  {
+    "id": "06-erd-payment",
+    "source": "06-erd-payment.dot",
+    "report_pages": [
+      {
+        "stem": "06-erd-payment",
+        "svg": "report-pages/06-erd-payment.svg"
+      }
+    ],
+    "title": "ERD Payment",
+    "caption": "Mỗi đơn có thể có nhiều payment attempt, nhưng partial unique index giới hạn tối đa một PENDING. payment_events có event ID unique. payment_cancellations độc lập, có thể tồn tại trước mọi payment.",
+    "sources": [
+      "services/payment/app/models.py",
+      "services/payment/app/migrations.py"
+    ]
+  },
+  {
+    "id": "07-erd-delivery",
+    "source": "07-erd-delivery.dot",
+    "report_pages": [
+      {
+        "stem": "07-erd-delivery",
+        "svg": "report-pages/07-erd-delivery.svg"
+      }
+    ],
+    "title": "ERD Delivery",
+    "caption": "UNIQUE(order_id) cho phép tối đa một Shipment cho mỗi Order. ShipmentEvent tham chiếu Shipment bằng FK cascade. CREATED event được tạo cùng Shipment bởi ứng dụng.",
+    "sources": [
+      "services/delivery/app/models.py",
+      "services/delivery/app/services/shipments.py"
+    ]
+  },
+  {
+    "id": "08-seq-auth",
+    "source": "08-seq-auth.json",
+    "report_pages": [
+      {
+        "stem": "08-seq-auth-p01",
+        "svg": "report-pages/08-seq-auth-p01.svg",
+        "height_px": 1048
+      },
+      {
+        "stem": "08-seq-auth-p02",
+        "svg": "report-pages/08-seq-auth-p02.svg",
+        "height_px": 1051
+      }
+    ],
+    "title": "Đăng nhập và xác thực JWT",
+    "caption": "Auth kiểm tra bcrypt và cấp JWT HS256; Gateway tự xác minh JWT ở yêu cầu tiếp theo. Gateway loại bỏ header định danh từ client và gắn danh tính xác minh. Auth đọc user theo ID khi gọi /auth/me.",
+    "sources": [
+      "services/auth/app/routers/public.py:login,me",
+      "services/auth/app/services/users.py:authenticate",
+      "services/auth/app/security.py:verify_password,create_access_token",
+      "gateway/app/proxy.py:authenticate,forward_headers",
+      "gateway/app/security.py:decode_token"
+    ]
+  },
+  {
+    "id": "09-seq-create-order",
+    "source": "09-seq-create-order.json",
+    "report_pages": [
+      {
+        "stem": "09-seq-create-order-p01",
+        "svg": "report-pages/09-seq-create-order-p01.svg",
+        "height_px": 1094
+      },
+      {
+        "stem": "09-seq-create-order-p02",
+        "svg": "report-pages/09-seq-create-order-p02.svg",
+        "height_px": 1162
+      }
+    ],
+    "title": "Tạo đơn và yêu cầu thanh toán",
+    "caption": "Giá lấy từ Restaurant; phí ship từ Delivery. Order commit PENDING và snapshot trước khi gọi Payment. Lỗi Payment sau commit giữ lại đơn và trả thông tin để customer thử /pay.",
+    "sources": [
+      "services/order/app/routers/public.py:create_order",
+      "services/order/app/services/orders.py:create_order,_lock_order",
+      "services/payment/app/services/payments.py:create_payment"
+    ]
+  },
+  {
+    "id": "09b-seq-checkout-session",
+    "source": "09b-seq-checkout-session.json",
+    "report_pages": [
+      {
+        "stem": "09b-seq-checkout-session-p01",
+        "svg": "report-pages/09b-seq-checkout-session-p01.svg",
+        "height_px": 1249
+      },
+      {
+        "stem": "09b-seq-checkout-session-p02",
+        "svg": "report-pages/09b-seq-checkout-session-p02.svg",
+        "height_px": 1056
+      }
+    ],
+    "title": "Tạo Checkout Session mới",
+    "caption": "Nhánh tạo mới lưu reservation, tham số Stripe và idempotency key trước tác động từ xa. Sau commit phải lấy lại khóa và kiểm tra cancellation fence. Session ID/URL được commit trước khi trả về Order.",
+    "sources": [
+      "services/payment/app/services/payments.py:_lock_order,_reserve,_materialize,create_payment",
+      "services/payment/app/clients/stripe_gateway.py:StripeGateway.create_session",
+      "services/payment/app/models.py:Payment"
+    ]
+  },
+  {
+    "id": "10-seq-payment-webhook",
+    "source": "10-seq-payment-webhook.json",
+    "report_pages": [
+      {
+        "stem": "10-seq-payment-webhook-p01",
+        "svg": "report-pages/10-seq-payment-webhook-p01.svg",
+        "height_px": 960
+      },
+      {
+        "stem": "10-seq-payment-webhook-p02",
+        "svg": "report-pages/10-seq-payment-webhook-p02.svg",
+        "height_px": 1018
+      },
+      {
+        "stem": "10-seq-payment-webhook-p03",
+        "svg": "report-pages/10-seq-payment-webhook-p03.svg",
+        "height_px": 1133
+      }
+    ],
+    "title": "Webhook thanh toán thành công",
+    "caption": "Payment xác minh chữ ký và completed/paid, commit trạng thái cùng event chưa processed rồi mới gọi Order. Sau callback được ACK, Payment đánh dấu processed. Redirect trình duyệt độc lập với webhook.",
+    "sources": [
+      "services/payment/app/services/payments.py:handle_webhook",
+      "services/payment/app/routers/public.py:stripe_webhook,payment_return",
+      "services/order/app/services/orders.py:apply_payment_status",
+      "services/order/app/routers/internal.py:payment_status"
+    ]
+  },
+  {
+    "id": "10b-seq-create-shipment",
+    "source": "10b-seq-create-shipment.json",
+    "report_pages": [
+      {
+        "stem": "10b-seq-create-shipment-p01",
+        "svg": "report-pages/10b-seq-create-shipment-p01.svg",
+        "height_px": 1077
+      },
+      {
+        "stem": "10b-seq-create-shipment-p02",
+        "svg": "report-pages/10b-seq-create-shipment-p02.svg",
+        "height_px": 1052
+      }
+    ],
+    "title": "Tạo shipment sau PAID",
+    "caption": "Order đăng ký BackgroundTasks chỉ khi SUCCEEDED thực sự cập nhật đơn sang PAID. Task chạy sau phản hồi callback và có retry giới hạn. Không có thứ tự hoàn tất cố định so với HTTP 200 webhook về Stripe.",
+    "sources": [
+      "services/order/app/routers/internal.py:payment_status",
+      "services/order/app/services/orders.py:create_shipment_with_retry,tracking",
+      "services/order/app/config.py:Settings",
+      "services/delivery/app/services/shipments.py:create_shipment"
+    ]
+  },
+  {
+    "id": "10c-seq-webhook-retry",
+    "source": "10c-seq-webhook-retry.json",
+    "report_pages": [
+      {
+        "stem": "10c-seq-webhook-retry-p01",
+        "svg": "report-pages/10c-seq-webhook-retry-p01.svg",
+        "height_px": 1076
+      },
+      {
+        "stem": "10c-seq-webhook-retry-p02",
+        "svg": "report-pages/10c-seq-webhook-retry-p02.svg",
+        "height_px": 1042
+      }
+    ],
+    "title": "Nhận lại hoặc bỏ qua webhook",
+    "caption": "Sai chữ ký, ignored, unknown session, duplicate và event chưa processed là các nhánh khác nhau. Mất ACK cho phép Stripe gửi lại; Order kiểm tra trạng thái để tránh tác động lặp.",
+    "sources": [
+      "services/payment/app/services/payments.py:handle_webhook",
+      "services/payment/app/clients/order.py:OrderClient.report_payment",
+      "services/order/app/services/orders.py:apply_payment_status"
+    ]
+  },
+  {
+    "id": "11-seq-retry",
+    "source": "11-seq-retry.json",
+    "report_pages": [
+      {
+        "stem": "11-seq-retry-p01",
+        "svg": "report-pages/11-seq-retry-p01.svg",
+        "height_px": 1059
+      },
+      {
+        "stem": "11-seq-retry-p02",
+        "svg": "report-pages/11-seq-retry-p02.svg",
+        "height_px": 928
+      },
+      {
+        "stem": "11-seq-retry-p03",
+        "svg": "report-pages/11-seq-retry-p03.svg",
+        "height_px": 949
+      }
+    ],
+    "title": "Thanh toán lại / lấy lại Checkout",
+    "caption": "Customer chủ đơn có thể lấy lại Checkout khi Order PENDING hoặc PAYMENT_FAILED. Payment dùng lại phiên open/unpaid; chỉ thay phiên khi đủ điều kiện an toàn. Order lưu current_payment_id sau phản hồi.",
+    "sources": [
+      "services/order/app/routers/public.py:pay_order",
+      "services/order/app/services/orders.py:pay_order,_lock_owned_order",
+      "services/order/app/clients/payment.py:PaymentClient.create",
+      "services/payment/app/services/payments.py:create_payment,_materialize"
+    ]
+  },
+  {
+    "id": "11b-seq-expired-payment",
+    "source": "11b-seq-expired-payment.json",
+    "report_pages": [
+      {
+        "stem": "11b-seq-expired-payment-p01",
+        "svg": "report-pages/11b-seq-expired-payment-p01.svg",
+        "height_px": 1147
+      },
+      {
+        "stem": "11b-seq-expired-payment-p02",
+        "svg": "report-pages/11b-seq-expired-payment-p02.svg",
+        "height_px": 1209
+      },
+      {
+        "stem": "11b-seq-expired-payment-p03",
+        "svg": "report-pages/11b-seq-expired-payment-p03.svg",
+        "height_px": 1106
+      }
+    ],
+    "title": "Webhook hết hạn và chống sự kiện cũ",
+    "caption": "Expired chỉ đổi Payment PENDING thành FAILED. Chỉ báo FAILED của attempt mới nhất; Order kiểm tra current để loại callback cũ. Payment đã SUCCEEDED vẫn báo SUCCEEDED khi nhận expired.",
+    "sources": [
+      "services/payment/app/services/payments.py:handle_webhook,current_payment_status",
+      "services/order/app/services/orders.py:apply_payment_status",
+      "services/payment/app/clients/order.py:OrderClient.report_payment",
+      "services/order/tests/test_reliability.py:test_old_failed_callback_does_not_change_new_pending_order",
+      "services/payment/tests/test_reliability.py:test_old_failed_callback_retry_not_forwarded_after_new_attempt"
+    ]
+  },
+  {
+    "id": "12-seq-cancel",
+    "source": "12-seq-cancel.json",
+    "report_pages": [
+      {
+        "stem": "12-seq-cancel-p01",
+        "svg": "report-pages/12-seq-cancel-p01.svg",
+        "height_px": 1184
+      },
+      {
+        "stem": "12-seq-cancel-p02",
+        "svg": "report-pages/12-seq-cancel-p02.svg",
+        "height_px": 1229
+      }
+    ],
+    "title": "Hủy đơn PENDING",
+    "caption": "Order giữ khóa và kiểm tra PENDING, gọi Payment trước khi commit CANCELLED. Payment đã thu tiền trả 409; lỗi hoặc kết quả chưa rõ không được coi là hủy thành công.",
+    "sources": [
+      "services/order/app/routers/public.py:cancel_order",
+      "services/order/app/services/orders.py:cancel_order",
+      "services/order/app/clients/payment.py:PaymentClient.expire",
+      "services/payment/app/services/payments.py:expire_for_order"
+    ]
+  },
+  {
+    "id": "12b-seq-expire-fence",
+    "source": "12b-seq-expire-fence.json",
+    "report_pages": [
+      {
+        "stem": "12b-seq-expire-fence-p01",
+        "svg": "report-pages/12b-seq-expire-fence-p01.svg",
+        "height_px": 1162
+      },
+      {
+        "stem": "12b-seq-expire-fence-p02",
+        "svg": "report-pages/12b-seq-expire-fence-p02.svg",
+        "height_px": 905
+      },
+      {
+        "stem": "12b-seq-expire-fence-p03",
+        "svg": "report-pages/12b-seq-expire-fence-p03.svg",
+        "height_px": 1027
+      }
+    ],
+    "title": "Đóng Checkout và ghi dấu hủy",
+    "caption": "Payment đóng phiên Stripe an toàn rồi commit CANCELLED và dấu hủy. Dấu hủy vẫn được ghi nếu chưa có payment PENDING; create đến muộn không vượt qua dấu hủy.",
+    "sources": [
+      "services/payment/app/services/payments.py:expire_for_order,_materialize,_check_legacy_history",
+      "services/payment/app/models.py:PaymentCancellation",
+      "services/payment/tests/test_reliability.py:test_cancel_fence_blocks_delayed_create_even_if_no_payment_exists",
+      "services/payment/tests/test_reliability.py:test_cancel_recovers_uncertain_create_and_closes_it"
+    ]
+  },
+  {
+    "id": "13-seq-delivery",
+    "source": "13-seq-delivery.json",
+    "report_pages": [
+      {
+        "stem": "13-seq-delivery-p01",
+        "svg": "report-pages/13-seq-delivery-p01.svg",
+        "height_px": 1235
+      },
+      {
+        "stem": "13-seq-delivery-p02",
+        "svg": "report-pages/13-seq-delivery-p02.svg",
+        "height_px": 1149
+      },
+      {
+        "stem": "13-seq-delivery-p03",
+        "svg": "report-pages/13-seq-delivery-p03.svg",
+        "height_px": 997
+      },
+      {
+        "stem": "13-seq-delivery-p04",
+        "svg": "report-pages/13-seq-delivery-p04.svg",
+        "height_px": 1000
+      }
+    ],
+    "title": "Cập nhật / đồng bộ giao hàng",
+    "caption": "Admin cập nhật đúng thứ tự. Delivery commit status/event trước callback; HTTP 200 có thể kèm order_sync=FAILED. Gửi lại đúng DELIVERING/DELIVERED chỉ báo lại Order, không thêm event.",
+    "sources": [
+      "services/delivery/app/services/shipments.py:update_status",
+      "services/delivery/app/routers/public.py:update_shipment_status",
+      "services/delivery/app/clients/order.py:OrderClient.report_delivery",
+      "services/order/app/services/orders.py:apply_delivery_status",
+      "services/delivery/tests/test_shipments.py:test_order_sync_failure_keeps_status_and_resend_retries"
+    ]
+  },
+  {
+    "id": "13b-seq-tracking",
+    "source": "13b-seq-tracking.json",
+    "report_pages": [
+      {
+        "stem": "13b-seq-tracking-p01",
+        "svg": "report-pages/13b-seq-tracking-p01.svg",
+        "height_px": 970
+      },
+      {
+        "stem": "13b-seq-tracking-p02",
+        "svg": "report-pages/13b-seq-tracking-p02.svg",
+        "height_px": 1027
+      },
+      {
+        "stem": "13b-seq-tracking-p03",
+        "svg": "report-pages/13b-seq-tracking-p03.svg",
+        "height_px": 1074
+      }
+    ],
+    "title": "Tracking và tạo bù shipment",
+    "caption": "Order kiểm tra quyền sở hữu trước khi đọc Shipment. Chỉ PAID và thiếu Shipment mới thử tạo bù. Lỗi tạo bù được ghi log; GET Delivery lỗi khác 404 vẫn có thể trả lỗi ra ngoài.",
+    "sources": [
+      "services/order/app/services/orders.py:tracking,get_order",
+      "services/order/app/clients/delivery.py:DeliveryClient.get_shipment,create_shipment",
+      "services/delivery/app/services/shipments.py:create_shipment",
+      "services/order/tests/test_payment_flow.py:test_shipment_failure_keeps_order_paid_and_tracking_self_heals",
+      "services/order/tests/test_payment_flow.py:test_tracking_permissions_and_delivery_down"
+    ]
+  },
+  {
+    "id": "14-state-order",
+    "source": "14-state-order.dot",
+    "report_pages": [
+      {
+        "stem": "14-state-order",
+        "svg": "report-pages/14-state-order.svg"
+      }
+    ],
+    "title": "Trạng thái Order",
+    "caption": "Sáu cạnh nghiệp vụ phản ánh domain.py. SUCCEEDED khi PAYMENT_FAILED và DELIVERED khi PAID dùng các bước bù hợp lệ trong cùng transaction. CANCELLED và COMPLETED không được mở lại.",
+    "sources": [
+      "services/order/app/domain.py",
+      "services/order/app/services/orders.py"
+    ]
+  },
+  {
+    "id": "15-state-payment",
+    "source": "15-state-payment.dot",
+    "report_pages": [
+      {
+        "stem": "15-state-payment",
+        "svg": "report-pages/15-state-payment.svg"
+      }
+    ],
+    "title": "Trạng thái một Payment attempt",
+    "caption": "Hình mô tả một payment attempt. Late completed/paid có thể chuyển FAILED/CANCELLED sang SUCCEEDED để ghi nhận tiền đã nhận; không tự hoàn tiền hoặc mở lại Order. Retry mới không đổi cùng attempt về PENDING.",
+    "sources": [
+      "services/payment/app/domain.py",
+      "services/payment/app/services/payments.py"
+    ]
+  },
+  {
+    "id": "16-state-shipment",
+    "source": "16-state-shipment.dot",
+    "report_pages": [
+      {
+        "stem": "16-state-shipment",
+        "svg": "report-pages/16-state-shipment.svg"
+      }
+    ],
+    "title": "Trạng thái Shipment và đồng bộ lại",
+    "caption": "CREATED → PICKING_UP → DELIVERING → DELIVERED là ba bước tiến hợp lệ. DELIVERED là trạng thái nghiệp vụ có xử lý đồng bộ nội bộ, không phải ký hiệu UML final có cạnh đi ra.",
+    "sources": [
+      "services/delivery/app/domain.py",
+      "services/delivery/app/services/shipments.py"
+    ]
+  },
+  {
+    "id": "17-deployment",
+    "source": "17-deployment.dot",
+    "report_pages": [
+      {
+        "stem": "17-deployment",
+        "svg": "report-pages/17-deployment.svg"
+      }
+    ],
+    "title": "Triển khai Docker Compose và ngrok",
+    "caption": "Bản ngrok CLI ngoài Docker có 13 container và 7 named volumes. Service container dùng :8000, DB :5432 nội bộ. Các cổng host bind localhost. Profile public là phương án 14 container thay cho CLI.",
+    "sources": [
+      "docker-compose.yml",
+      "monitoring/prometheus/prometheus.yml",
+      "monitoring/grafana/provisioning/datasources/prometheus.yml"
+    ]
+  },
+  {
+    "id": "18-component",
+    "source": "18-component.dot",
+    "report_pages": [
+      {
+        "stem": "18-component",
+        "svg": "report-pages/18-component.svg"
+      }
+    ],
+    "title": "Thành phần phần mềm và phụ thuộc",
+    "caption": "Gateway proxy/OpenAPI là các nhánh riêng. Logic service gọi ORM, REST client hoặc StripeGateway theo trách nhiệm. HTTPX ServiceClient và Stripe SDK/RequestsClient được tách rõ; không phải mọi service có mọi adapter.",
+    "sources": [
+      "gateway/app/proxy.py",
+      "gateway/app/openapi_merge.py",
+      "services/order/app/clients/base.py",
+      "services/payment/app/clients/stripe_gateway.py",
+      "services/order/app/deps.py"
+    ]
+  }
+]

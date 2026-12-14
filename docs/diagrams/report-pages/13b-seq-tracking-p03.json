@@ -1,0 +1,93 @@
+{
+  "id": "13b-seq-tracking",
+  "title": "13b · Xem tracking và tạo bù Shipment · Phần 3/3",
+  "subtitle": "Tiếp phần 2 · hết sơ đồ. Các nhánh alt chọn theo điều kiện; không thực hiện tuần tự mọi nhánh.",
+  "participants": [
+    {
+      "id": "U",
+      "label": "Customer / Admin"
+    },
+    {
+      "id": "G",
+      "label": "Gateway"
+    },
+    {
+      "id": "O",
+      "label": "Order"
+    },
+    {
+      "id": "D",
+      "label": "Delivery"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "alt",
+      "branches": [
+        {
+          "label": "Đơn đã thanh toán hoặc đang/đã giao · tiếp",
+          "steps": [
+            {
+              "kind": "alt",
+              "branches": [
+                {
+                  "label": "Thiếu shipment và Order = PAID · tiếp",
+                  "steps": [
+                    {
+                      "kind": "message",
+                      "from": "D",
+                      "to": "O",
+                      "text": "201 mới / 200 shipment đã có",
+                      "style": "return"
+                    }
+                  ]
+                },
+                {
+                  "label": "Thiếu shipment, Order đã sang trạng thái khác",
+                  "steps": [
+                    {
+                      "kind": "message",
+                      "from": "O",
+                      "to": "O",
+                      "text": "Giữ shipment = null",
+                      "style": "call"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "message",
+              "from": "O",
+              "to": "G",
+              "text": "200 · order_status + shipment",
+              "style": "return"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "message",
+      "from": "G",
+      "to": "U",
+      "text": "200 · TrackingOut",
+      "style": "return"
+    },
+    {
+      "kind": "note",
+      "text": "Không phải chủ đơn và không phải admin: 404 ORDER_NOT_FOUND. Chưa có token: 401 tại Gateway."
+    },
+    {
+      "kind": "note",
+      "text": "Tạo bù bị lỗi: ghi log và vẫn trả shipment=null. Lỗi khi GET Delivery không phải 404 sẽ truyền lỗi; không bảo đảm mọi lần xem tracking đều tự phục hồi thành công."
+    }
+  ],
+  "sources": [
+    "services/order/app/services/orders.py:tracking,get_order",
+    "services/order/app/clients/delivery.py:DeliveryClient.get_shipment,create_shipment",
+    "services/delivery/app/services/shipments.py:create_shipment",
+    "services/order/tests/test_payment_flow.py:test_shipment_failure_keeps_order_paid_and_tracking_self_heals",
+    "services/order/tests/test_payment_flow.py:test_tracking_permissions_and_delivery_down"
+  ]
+}

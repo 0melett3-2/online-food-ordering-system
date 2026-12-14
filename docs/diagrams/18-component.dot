@@ -1,6 +1,50 @@
-digraph G {
-graph [rankdir=TB, bgcolor="white", pad="0.25", nodesep="0.35", ranksep="0.6", fontname="DejaVu Sans", splines=polyline];
-node [shape=box,style="rounded,filled",fillcolor="#dbeafe",color="#173653",fontname="DejaVu Sans",fontsize=11,margin="0.15,0.09"];
-edge [color="#52738e",fontcolor="#20374d",fontname="DejaVu Sans",fontsize=9,arrowsize=.7];
-client [label="Client",fillcolor="#eef2f6"]; subgraph cluster_gateway {label="Gateway";color="#8ca4b8";fontname="DejaVu Sans";style=rounded; mid [label="RequestContextMiddleware"]; rules [label="Route allowlist / JWT"]; proxy [label="Async HTTPX proxy"]; merge [label="OpenAPI merge"]; mid -> rules -> proxy; mid -> merge [style=dashed];} subgraph cluster_service {label="Typical FastAPI microservice";color="#8ca4b8";fontname="DejaVu Sans";style=rounded; pub [label="Public router"]; internal [label="Internal router\nX-Internal-Key"]; schema [label="Pydantic schemas / dependencies"]; logic [label="Business service / domain",fillcolor="#dff3eb"]; model [label="SQLAlchemy models / Session"]; http [label="ServiceClient (HTTPX)"]; metrics [label="Metrics / logging / errors",fillcolor="#fff0ce"]; pub -> schema; internal -> schema; schema -> logic; logic -> model; logic -> http; logic -> metrics [style=dashed];} db [label="Owned PostgreSQL",shape=cylinder,fillcolor="#dff3eb"]; downstream [label="Other service / Stripe adapter",fillcolor="#eef2f6"]; client -> mid; proxy -> pub; model -> db; http -> downstream;
+digraph Components {
+  graph [rankdir=TB,bgcolor="white",pad="0.3",nodesep="0.45",ranksep="0.65",fontname="DejaVu Sans",fontsize=19,fontcolor="#17324D",label="18 · Thành phần phần mềm và phụ thuộc",labelloc=t,splines=polyline,compound=true];
+  node [shape=component,style=filled,fillcolor="#EEF5FA",fontname="DejaVu Sans",fontsize=12,color="#17324D",fontcolor="#17324D",margin="0.18,0.13",penwidth=1.2];
+  edge [fontname="DejaVu Sans",fontsize=11,color="#61798E",fontcolor="#17324D",arrowsize=0.75,penwidth=1.1];
+  client [shape=box,style="rounded,filled",label="Client",fillcolor="#E4F3F1"];
+  caller [shape=box,style="rounded,filled",label="Service gọi nội bộ",fillcolor="#E4F3F1"];
+  subgraph cluster_gateway {
+    label="Gateway · app/";fontsize=14;color="#A4B5C3";style=rounded;labelloc=b;
+    proxy [label="proxy.py\nHTTPX AsyncClient\nĐặt lại header định danh"];
+    access [label="rules.py + security.py\nAllowlist · xác minh JWT"];
+    docmerge [label="main.py + openapi_merge.py\n/docs · OpenAPI gộp\nLọc theo allowlist"];
+    {rank=same;proxy;access;docmerge;}
+    proxy -> access [style=dashed,label="dùng"];
+  }
+  client -> proxy [label="API request"];
+  client -> docmerge [label="/docs /openapi.json"];
+  subgraph cluster_service {
+    label="Domain service · app/";fontsize=14;color="#A4B5C3";style=rounded;labelloc=t;margin=18;
+    pub [label="routers/public.py\nAPI qua Gateway"];
+    internal [label="routers/internal.py\nX-Internal-Key"];
+    contracts [label="schemas.py + deps.py\nPydantic · quyền và dữ liệu"];
+    {rank=same;pub;internal;contracts;}
+    logic [label="services/*.py\nLogic nghiệp vụ\ndomain.py nếu có",fillcolor="#E4F3F1"];
+    orm [label="models.py + database.py\nSQLAlchemy Session / ORM"];
+    rest [label="clients/{service}.py\nClient REST liên service"];
+    stripeadapter [label="clients/stripe_gateway.py\nStripeGateway (chỉ Payment)",fillcolor="#FFF4D8"];
+    {rank=same;orm;rest;stripeadapter;}
+    http [label="clients/base.py\nServiceClient / HTTPX"];
+    sdk [label="stripe.StripeClient\nSDK Stripe / RequestsClient",fillcolor="#FFF4D8"];
+    pub -> logic;internal -> logic;
+    pub -> contracts [style=dashed,label="dùng",constraint=false];
+    internal -> contracts [style=dashed,constraint=false];
+    logic -> {orm rest stripeadapter};
+    rest -> http;
+    stripeadapter -> sdk;
+  }
+  proxy -> pub [label="HTTP\nX-User-Id / X-User-Role\n(khi có danh tính)"];
+  caller -> internal [label="HTTP + X-Internal-Key"];
+  api_schema [shape=note,fillcolor="#F7FAFC",color="#CBD5DF",label="5 service:\n/openapi.json",fontsize=11];
+  docmerge -> api_schema [label="HTTPX async GET",constraint=false];
+  db [shape=cylinder,label="PostgreSQL của service",fillcolor="#F5FAF6"];
+  downstream [shape=box,style="rounded,filled",label="REST API của service khác",fillcolor="#E4F3F1"];
+  stripe [shape=box,style="rounded,filled",label="Stripe API",fillcolor="#FFF4D8"];
+  {rank=same;db;downstream;stripe;}
+  orm -> db [label="SQL"];
+  http -> downstream [label="HTTP + X-Internal-Key"];
+  sdk -> stripe [label="HTTPS"];
+  note [shape=note,fillcolor="#F7FAFC",color="#CBD5DF",fontsize=11,label="Phạm vi adapter nghiệp vụ\lOrder → Restaurant / Payment / Delivery; Payment → Order và Stripe; Delivery → Order.\lAuth và Restaurant không gọi REST nghiệp vụ outbound trong mã hiện tại.\lNét liền: lời gọi / sử dụng; nét đứt: phụ thuộc hỗ trợ. Không biểu diễn thứ tự runtime bằng thứ tự hàng.\lRequestContextMiddleware, metrics, logging và error handlers là phần dùng chung, được lược khỏi các nhánh.\l"];
+  db -> note [style=invis];downstream -> note [style=invis];stripe -> note [style=invis];
 }

@@ -1,8 +1,23 @@
 digraph G {
-graph [rankdir=LR, bgcolor="white", pad="0.25", nodesep="0.35", ranksep="0.6", fontname="DejaVu Sans", splines=polyline];
-node [shape=box,style="rounded,filled",fillcolor="#dbeafe",color="#173653",fontname="DejaVu Sans",fontsize=11,margin="0.15,0.09"];
-edge [color="#52738e",fontcolor="#20374d",fontname="DejaVu Sans",fontsize=9,arrowsize=.7];
-node [shape=plain];
-users [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#173653" BGCOLOR="white"><TR><TD BGCOLOR="#dbeafe"><B>users</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">PK id : BIGINT</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">UQ email : VARCHAR(255)</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">password_hash : VARCHAR(255)</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">full_name : VARCHAR(100)</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">role : VARCHAR(20) [CHECK]</TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">created_at : TIMESTAMPTZ</TD></TR></TABLE>>];
-
+  graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=19,
+         fontcolor="#17324D", label="03 · ERD — Auth database", labelloc=t, labeljust=l,
+         pad="0.28", nodesep="0.55", ranksep="0.65", splines=polyline,
+         outputorder=edgesfirst, margin=0];
+  node [fontname="DejaVu Sans", fontsize=12, color="#17324D", fontcolor="#17324D",
+        shape=box, style="rounded,filled", fillcolor="#EEF5FA", penwidth=1.35,
+        margin="0.20,0.14"];
+  edge [fontname="DejaVu Sans", fontsize=12, color="#087F8C", fontcolor="#17324D",
+        penwidth=1.35, arrowsize=0.8];
+  users [shape=plain, label=<<TABLE BORDER="1" COLOR="#17324D" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7">
+<TR><TD COLSPAN="3" BGCOLOR="#17324D" ALIGN="LEFT"><FONT COLOR="white" POINT-SIZE="15"><B>users</B></FONT></TD></TR>
+<TR><TD PORT="id" ALIGN="LEFT" BGCOLOR="#EEF5FA">id</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA">BIGINT</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA">PK</TD></TR>
+<TR><TD PORT="email" ALIGN="LEFT" BGCOLOR="white">email</TD><TD ALIGN="LEFT" BGCOLOR="white">VARCHAR(255)</TD><TD ALIGN="LEFT" BGCOLOR="white">UQ</TD></TR>
+<TR><TD PORT="password_hash" ALIGN="LEFT" BGCOLOR="#EEF5FA">password_hash</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA">VARCHAR(255)</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA"></TD></TR>
+<TR><TD PORT="full_name" ALIGN="LEFT" BGCOLOR="white">full_name</TD><TD ALIGN="LEFT" BGCOLOR="white">VARCHAR(100)</TD><TD ALIGN="LEFT" BGCOLOR="white"></TD></TR>
+<TR><TD PORT="role" ALIGN="LEFT" BGCOLOR="#EEF5FA">role</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA">VARCHAR(20)</TD><TD ALIGN="LEFT" BGCOLOR="#EEF5FA">CHECK</TD></TR>
+<TR><TD PORT="created_at" ALIGN="LEFT" BGCOLOR="white">created_at</TD><TD ALIGN="LEFT" BGCOLOR="white">TIMESTAMPTZ</TD><TD ALIGN="LEFT" BGCOLOR="white"></TD></TR>
+<TR><TD COLSPAN="3" ALIGN="LEFT" BGCOLOR="#E4F2F2">CHECK role IN (&#x27;customer&#x27;, &#x27;admin&#x27;)</TD></TR>
+</TABLE>>];
+  legend [shape=box, style="rounded,filled", fillcolor="#F6F8FA", color="#B7C5D3", fontcolor="#526477", label="KÝ HIỆU VÀ PHẠM VI\nPK: khóa chính · FK: khóa ngoại trong cùng database · UQ: duy nhất · IDX: index riêng\nREF: tham chiếu logic sang service khác, không có FK · ?: cho phép NULL\nCột không có ? đều NOT NULL. Kiểu dữ liệu thể hiện PostgreSQL.\nid tự tăng; TIMESTAMPTZ = timestamp with time zone.\ncreated_at được đặt bằng hàm UTC của ứng dụng."];
+  users -> legend [style=invis];
 }

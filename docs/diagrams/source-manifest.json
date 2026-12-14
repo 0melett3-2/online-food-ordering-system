@@ -1,0 +1,182 @@
+{
+  "repository": "https://github.com/0melett3-2/online-food-ordering-system",
+  "commit": "0f9d822037e31a1540713d3143c1252e86bfcb89",
+  "review_date": "2026-12-13",
+  "source_archive_sha256": "eb6bd82be02ab95bb4f25fb676774775402bc13adbf69f7ddd962e1680f9aebd",
+  "original_diagrams_archive_sha256": "b3e7ef1d596cbfcec6bfc1f951fb770b91d0114e40af5dc5fa0aff8dd68d88af",
+  "code_comparison": "app directories, monitoring and docker-compose.yml match supplied source archive",
+  "referenced_files": [
+    {
+      "path": "docker-compose.yml",
+      "sha256": "889827e703fb2990bda546fd0aaf82ea1a22f02a4d0df82806020ecc0c67daa1"
+    },
+    {
+      "path": "gateway/app/openapi_merge.py",
+      "sha256": "8ea0ea59269b341b77f66ecce37df577a80a04bcbcf629f16e270a45acdaf968"
+    },
+    {
+      "path": "gateway/app/proxy.py",
+      "sha256": "ffe3adedf72b9f8c22a8886c28bcdf845e5ef1e13f976a574b2f4baa9eb4a6c5"
+    },
+    {
+      "path": "gateway/app/routes.py",
+      "sha256": "0fe9541d77f95f3b482811c66d444e5196e2c9381ff4eef0ce93d649ccf21fcd"
+    },
+    {
+      "path": "gateway/app/rules.py",
+      "sha256": "00a118bb432ac2eb27da3cd066c53827f04f1afe87de69bcd8f6bd5be00539e3"
+    },
+    {
+      "path": "gateway/app/security.py",
+      "sha256": "a0f25fd38f89a1040d12dc88227d25ce32c8ba8d5f66b291f5ed7fc87d874dad"
+    },
+    {
+      "path": "monitoring/grafana/provisioning/datasources/prometheus.yml",
+      "sha256": "72305a9fded6b40fe740ec82dac495f006990e6e37de754d1fcd01d93da4834a"
+    },
+    {
+      "path": "monitoring/prometheus/prometheus.yml",
+      "sha256": "103c1fe2c84ac504daeb6e1b7912b428c4b971ae03b9274312ea5280aa1c5cfa"
+    },
+    {
+      "path": "services/auth/app/models.py",
+      "sha256": "0165738d38003f5d195e3cba92fe60511504bce10d4f2742560006120fb5dece"
+    },
+    {
+      "path": "services/auth/app/routers/public.py",
+      "sha256": "cd5dd2065dd8c36dce7250982957c25d91c83008ffe8f07ef255a1165b35f013"
+    },
+    {
+      "path": "services/auth/app/security.py",
+      "sha256": "9705b37f6f9950146144a236be7c2ae1220f45be6e8ed5e46208331a141982c4"
+    },
+    {
+      "path": "services/auth/app/services/users.py",
+      "sha256": "b41310a5a6fae0daa4da69f5ba32ce403a7cbd82181fa1de577a8baeb7eafc17"
+    },
+    {
+      "path": "services/delivery/app/clients/order.py",
+      "sha256": "1a4c673e93c014151a8ce5d1842fc33416f323394227884e67365b900133f5d8"
+    },
+    {
+      "path": "services/delivery/app/domain.py",
+      "sha256": "59ad109cff2dedc1a8ea440915e97f97575a53382b54ec1d23e3b1016c89969a"
+    },
+    {
+      "path": "services/delivery/app/models.py",
+      "sha256": "38bcd86b1cc4e13b2a98c34c0985a86c62b5e87ab12f61362da5bc0c1abe8d04"
+    },
+    {
+      "path": "services/delivery/app/routers/public.py",
+      "sha256": "483c7bcfafea3f2bbc1e069535f0e518fe413d5384f7639bd608964f0b93ade7"
+    },
+    {
+      "path": "services/delivery/app/services/shipments.py",
+      "sha256": "83ca8c620fa66d0c7436ecdd00565b8849cefa8bd82ae779b74537493a749930"
+    },
+    {
+      "path": "services/delivery/tests/test_shipments.py",
+      "sha256": "6f5d85ff5136a87e4d1fc3310431131c3a6552fc590967fd5573a92e9f98be3e"
+    },
+    {
+      "path": "services/order/app/clients/base.py",
+      "sha256": "d5b508dbc0e4e3b347a9e02a26f2d83a79b585f81125ea04e87b37d634006cc9"
+    },
+    {
+      "path": "services/order/app/clients/delivery.py",
+      "sha256": "c334532d7f92569ed45042f3ecf668f04ad8b5c806d8f066e8d0149f38d1978c"
+    },
+    {
+      "path": "services/order/app/clients/payment.py",
+      "sha256": "074803ab71ed708c425ebd425bb7fe583f604f3a2fca2dbbce7a76720560a19b"
+    },
+    {
+      "path": "services/order/app/clients/restaurant.py",
+      "sha256": "d7c0b13cca6a5d02ca7d54960135af3bc50e3945714db7db4d2c1aaa6ef43695"
+    },
+    {
+      "path": "services/order/app/config.py",
+      "sha256": "0060486cec8ba9817c1b8a313ff03e3c4135c5b7897a128e6f9e9bf038d9d10a"
+    },
+    {
+      "path": "services/order/app/deps.py",
+      "sha256": "acd78c2433e65d6d41ddb202e8d69633c2f61bc320df4bb27b99cd9a0cb60693"
+    },
+    {
+      "path": "services/order/app/domain.py",
+      "sha256": "82c5518d85d1122719646ab9745af0a75de6d2c00842ca3ce9dc14cda131826c"
+    },
+    {
+      "path": "services/order/app/migrations.py",
+      "sha256": "e24a2bd9719283bb2535bb55608ee53dad40482c30e6b602d78127b41ed98836"
+    },
+    {
+      "path": "services/order/app/models.py",
+      "sha256": "5b4393aac9a6a49af748b444b3869c53d4ad4682516af9f45cabf1c782716c48"
+    },
+    {
+      "path": "services/order/app/routers/internal.py",
+      "sha256": "6f022d316a4bf5cd45ba3d40863cebed6cc5b954e603b1c65b76c288bbc24ed6"
+    },
+    {
+      "path": "services/order/app/routers/public.py",
+      "sha256": "ce308f9973829709e2d4d4580efb1e85a003e9441c12abf6d52565fc0baa50a1"
+    },
+    {
+      "path": "services/order/app/schemas.py",
+      "sha256": "293fc8eacde5571537203e38043665a153ddaee739d609abcdce7225c8e295c5"
+    },
+    {
+      "path": "services/order/app/services/orders.py",
+      "sha256": "f83345482f7cfd32fa40a867d1ba05ba576453698fee9518918d0a849673b9a5"
+    },
+    {
+      "path": "services/order/tests/test_payment_flow.py",
+      "sha256": "f4c9d67b6e2fa1d48a877903d0d5795e4982af86c3523f6ffbb7da84664b848f"
+    },
+    {
+      "path": "services/order/tests/test_reliability.py",
+      "sha256": "90486bc5931160db983ffa32b5adcec32d59164e651628074e7863367e97cd97"
+    },
+    {
+      "path": "services/payment/app/clients/order.py",
+      "sha256": "902eb2d0ad82fe0c3252d155d0b205c7adbd674a6098588c06d21135f55564c6"
+    },
+    {
+      "path": "services/payment/app/clients/stripe_gateway.py",
+      "sha256": "d13aa8ddf4b39bac54c7e8ee6eef6b401b6b54c0519a5ef27de490adcad1b7dc"
+    },
+    {
+      "path": "services/payment/app/domain.py",
+      "sha256": "8d7d30d5248731cef92f4e2b51393f8338131a14c6f4fa25027060ad8afce214"
+    },
+    {
+      "path": "services/payment/app/migrations.py",
+      "sha256": "add27bf22ee9f1c63c6d4abcc59571a1b8f1bae34c07d46de62c0a1884a35db7"
+    },
+    {
+      "path": "services/payment/app/models.py",
+      "sha256": "eb3406a89c2dc50470a4cf02abc70b0ecedb17941f994fed07ea6a541994f11f"
+    },
+    {
+      "path": "services/payment/app/routers/public.py",
+      "sha256": "07b9644140381862d9413da2d1e04144e2d56dc1be3d25cb74a8e07fe3850591"
+    },
+    {
+      "path": "services/payment/app/services/payments.py",
+      "sha256": "d71d66b9a55c7518ef5c889025917456528e805d1edb8d40332e9090cafe61bb"
+    },
+    {
+      "path": "services/payment/tests/test_reliability.py",
+      "sha256": "d0e10af2c03ced3db354040906d01ffb0549b4883cc530909b8bb16a53d9f41f"
+    },
+    {
+      "path": "services/restaurant/app/models.py",
+      "sha256": "ea93718784162e65081c7ed33b7f25a44ef6ee8bff380c65e1f097a674be317c"
+    },
+    {
+      "path": "services/restaurant/app/routers/public.py",
+      "sha256": "278fbeb2baa46a47c16233c946bd2c9ea6c15aa5d9aeb08ab14e4fe7623ff5ea"
+    }
+  ]
+}

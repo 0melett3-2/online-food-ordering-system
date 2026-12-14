@@ -1,95 +1,161 @@
 {
+  "id": "12-seq-cancel",
+  "title": "12 · Hủy đơn PENDING",
+  "subtitle": "Đóng thanh toán an toàn trước khi COMMIT Order = CANCELLED.",
   "participants": [
-    "Customer",
-    "Gateway",
-    "Order",
-    "Payment",
-    "Stripe"
+    {
+      "id": "C",
+      "label": "Customer"
+    },
+    {
+      "id": "G",
+      "label": "Gateway"
+    },
+    {
+      "id": "O",
+      "label": "Order"
+    },
+    {
+      "id": "P",
+      "label": "Payment"
+    }
   ],
-  "messages": [
-    [
-      "Customer",
-      "Gateway",
-      "POST /orders/{id}/cancel",
-      "call"
-    ],
-    [
-      "Gateway",
-      "Order",
-      "Forward authenticated request",
-      "call"
-    ],
-    [
-      "Order",
-      "Order",
-      "Lock order; owner + PENDING check",
-      "call"
-    ],
-    [
-      "Order",
-      "Payment",
-      "POST /internal/payments/{id}/expire",
-      "call"
-    ],
-    [
-      "Payment",
-      "Payment",
-      "Advisory lock; reject paid attempt",
-      "call"
-    ],
-    [
-      "Payment",
-      "Stripe",
-      "Retrieve existing session (if any)",
-      "call"
-    ],
-    [
-      "Stripe",
-      "Payment",
-      "Open / unpaid session",
-      "return"
-    ],
-    [
-      "Payment",
-      "Stripe",
-      "Expire session",
-      "call"
-    ],
-    [
-      "Stripe",
-      "Payment",
-      "Expiry confirmed",
-      "return"
-    ],
-    [
-      "Payment",
-      "Payment",
-      "Commit CANCELLED + cancellation fence",
-      "call"
-    ],
-    [
-      "Payment",
-      "Order",
-      "200 cancelled",
-      "return"
-    ],
-    [
-      "Order",
-      "Order",
-      "Commit CANCELLED",
-      "call"
-    ],
-    [
-      "Order",
-      "Gateway",
-      "200 OrderOut",
-      "return"
-    ],
-    [
-      "Gateway",
-      "Customer",
-      "200 CANCELLED",
-      "return"
-    ]
+  "steps": [
+    {
+      "kind": "message",
+      "from": "C",
+      "to": "G",
+      "text": "POST /orders/{order_id}/cancel\nBearer JWT",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "G",
+      "to": "O",
+      "text": "Xác minh JWT; chuyển tiếp\nyêu cầu và danh tính",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "O",
+      "to": "O",
+      "text": "Khóa dòng; kiểm tra chủ đơn\nvà status = PENDING",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "O",
+      "to": "P",
+      "text": "POST /internal/payments/\n{order_id}/expire",
+      "style": "call"
+    },
+    {
+      "kind": "ref",
+      "text": "Đóng Checkout và ghi dấu hủy — xem hình 12b. Payment ghi dấu hủy kể cả khi chưa có payment."
+    },
+    {
+      "kind": "alt",
+      "branches": [
+        {
+          "label": "Payment xác nhận an toàn",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "O",
+              "text": "200 · cancelled\nhoặc nothing_to_expire",
+              "style": "return"
+            },
+            {
+              "kind": "message",
+              "from": "O",
+              "to": "O",
+              "text": "PENDING → CANCELLED; COMMIT",
+              "style": "call"
+            },
+            {
+              "kind": "message",
+              "from": "O",
+              "to": "G",
+              "text": "200 · Order CANCELLED",
+              "style": "return"
+            },
+            {
+              "kind": "message",
+              "from": "G",
+              "to": "C",
+              "text": "200 · Đã hủy đơn",
+              "style": "return"
+            }
+          ]
+        },
+        {
+          "label": "Payment phát hiện đã thu tiền",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "O",
+              "text": "409 PAYMENT_ALREADY_COMPLETED",
+              "style": "return"
+            },
+            {
+              "kind": "message",
+              "from": "O",
+              "to": "G",
+              "text": "409 · Không hủy Order",
+              "style": "return"
+            },
+            {
+              "kind": "message",
+              "from": "G",
+              "to": "C",
+              "text": "409 · Yêu cầu bị từ chối",
+              "style": "return"
+            }
+          ]
+        },
+        {
+          "label": "Payment lỗi hoặc kết quả chưa rõ",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "O",
+              "text": "502 / 503 hoặc lỗi kết nối",
+              "style": "return"
+            },
+            {
+              "kind": "message",
+              "from": "O",
+              "to": "G",
+              "text": "502 / 503 · Không hủy Order",
+              "style": "return"
+            },
+            {
+              "kind": "message",
+              "from": "G",
+              "to": "C",
+              "text": "Thất bại · Có thể thử lại",
+              "style": "return"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "text": "Chỉ customer sở hữu đơn được hủy: sai role 403; không phải chủ đơn 404; đơn không PENDING 409. Các nhánh này dừng trước khi gọi Payment."
+    },
+    {
+      "kind": "note",
+      "text": "Nếu phản hồi Payment bị mất sau khi đã ghi dấu hủy, gọi lại /cancel có thể hoàn tất. Dấu hủy chặn yêu cầu tạo checkout đến muộn."
+    }
+  ],
+  "sources": [
+    "services/order/app/routers/public.py:cancel_order",
+    "services/order/app/services/orders.py:cancel_order",
+    "services/order/app/clients/payment.py:PaymentClient.expire",
+    "services/payment/app/services/payments.py:expire_for_order"
   ]
 }

@@ -1,0 +1,91 @@
+{
+  "id": "09b-seq-checkout-session",
+  "title": "09b · Tạo một Checkout Session mới · Phần 2/2",
+  "subtitle": "Tiếp phần 1 · hết sơ đồ. Các nhánh alt chọn theo điều kiện; không thực hiện tuần tự mọi nhánh.",
+  "participants": [
+    {
+      "id": "O",
+      "label": "Order"
+    },
+    {
+      "id": "P",
+      "label": "Payment"
+    },
+    {
+      "id": "DB",
+      "label": "Payment DB"
+    },
+    {
+      "id": "S",
+      "label": "Stripe API"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "alt",
+      "branches": [
+        {
+          "label": "Stripe xác nhận open + unpaid + có URL · tiếp",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "DB",
+              "text": "Lưu session_id, URL, expires_at;\nCOMMIT trước phản hồi",
+              "style": "call"
+            },
+            {
+              "kind": "message",
+              "from": "DB",
+              "to": "P",
+              "text": "Đã lưu bền",
+              "style": "return"
+            },
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "O",
+              "text": "201 · payment_id, checkout_url",
+              "style": "return"
+            }
+          ]
+        },
+        {
+          "label": "Lỗi / timeout, kết quả tạo có thể chưa rõ",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "S",
+              "to": "P",
+              "text": "Lỗi SDK / kết nối",
+              "style": "return"
+            },
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "DB",
+              "text": "ROLLBACK thay đổi chưa commit;\nreservation đã lưu vẫn còn",
+              "style": "call"
+            },
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "O",
+              "text": "Lỗi; chưa cấp phiên mới",
+              "style": "return"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "text": "Lần gọi lại: dùng đúng params + idempotency_key đã lưu nếu chưa có session_id.\nNếu đã có ID thì retrieve; kết quả chưa rõ hoặc reservation chưa có ID ≥23 giờ → cần đối soát."
+    }
+  ],
+  "sources": [
+    "services/payment/app/services/payments.py:_lock_order,_reserve,_materialize,create_payment",
+    "services/payment/app/clients/stripe_gateway.py:StripeGateway.create_session",
+    "services/payment/app/models.py:Payment"
+  ]
+}

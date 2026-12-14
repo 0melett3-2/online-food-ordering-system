@@ -1,0 +1,81 @@
+{
+  "id": "11-seq-retry",
+  "title": "11 · Thanh toán lại hoặc lấy lại Checkout · Phần 2/3",
+  "subtitle": "Tiếp phần 1 · còn tiếp phần 3. Các nhánh alt chọn theo điều kiện; không thực hiện tuần tự mọi nhánh.",
+  "participants": [
+    {
+      "id": "C",
+      "label": "Customer"
+    },
+    {
+      "id": "G",
+      "label": "Gateway"
+    },
+    {
+      "id": "O",
+      "label": "Order"
+    },
+    {
+      "id": "P",
+      "label": "Payment"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "alt",
+      "branches": [
+        {
+          "label": "Có Checkout hợp lệ · tiếp",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "O",
+              "to": "O",
+              "text": "Lưu current_payment_id;\nPAYMENT_FAILED → PENDING; COMMIT",
+              "style": "call"
+            },
+            {
+              "kind": "message",
+              "from": "O",
+              "to": "G",
+              "text": "200 · PENDING + checkout_url",
+              "style": "return"
+            },
+            {
+              "kind": "message",
+              "from": "G",
+              "to": "C",
+              "text": "200 · Kết quả thanh toán lại",
+              "style": "return"
+            }
+          ]
+        },
+        {
+          "label": "Xung đột nghiệp vụ · còn tiếp",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "O",
+              "text": "409 · Đã thu tiền, đã hủy\nhoặc thông tin không khớp",
+              "style": "return"
+            },
+            {
+              "kind": "message",
+              "from": "O",
+              "to": "G",
+              "text": "409 · Giữ lỗi xung đột",
+              "style": "return"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "services/order/app/routers/public.py:pay_order",
+    "services/order/app/services/orders.py:pay_order,_lock_owned_order",
+    "services/order/app/clients/payment.py:PaymentClient.create",
+    "services/payment/app/services/payments.py:create_payment,_materialize"
+  ]
+}

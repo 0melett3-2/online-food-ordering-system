@@ -1,103 +1,159 @@
 {
+  "id": "09-seq-create-order",
+  "title": "09 · Tạo đơn hàng và yêu cầu thanh toán",
+  "subtitle": "Luồng customer qua Gateway; các COMMIT dưới đây thuộc riêng Order DB.",
   "participants": [
-    "Customer",
-    "Gateway",
-    "Order",
-    "Restaurant",
-    "Delivery",
-    "Payment",
-    "Stripe"
+    {
+      "id": "C",
+      "label": "Customer\nqua Gateway"
+    },
+    {
+      "id": "O",
+      "label": "Order"
+    },
+    {
+      "id": "R",
+      "label": "Restaurant"
+    },
+    {
+      "id": "D",
+      "label": "Delivery"
+    },
+    {
+      "id": "P",
+      "label": "Payment"
+    }
   ],
-  "messages": [
-    [
-      "Customer",
-      "Gateway",
-      "POST /orders + JWT",
-      "call"
-    ],
-    [
-      "Gateway",
-      "Order",
-      "Validate JWT; forward",
-      "call"
-    ],
-    [
-      "Order",
-      "Restaurant",
-      "POST /internal/menu-items/lookup",
-      "call"
-    ],
-    [
-      "Restaurant",
-      "Order",
-      "Names, prices, availability",
-      "return"
-    ],
-    [
-      "Order",
-      "Delivery",
-      "POST /internal/shipping-fee",
-      "call"
-    ],
-    [
-      "Delivery",
-      "Order",
-      "Distance and fee",
-      "return"
-    ],
-    [
-      "Order",
-      "Order",
-      "Commit PENDING + item snapshots",
-      "call"
-    ],
-    [
-      "Order",
-      "Payment",
-      "POST /internal/payments",
-      "call"
-    ],
-    [
-      "Payment",
-      "Payment",
-      "Reserve + commit; reacquire lock",
-      "call"
-    ],
-    [
-      "Payment",
-      "Stripe",
-      "Create Checkout Session",
-      "call"
-    ],
-    [
-      "Stripe",
-      "Payment",
-      "Session ID / checkout URL",
-      "return"
-    ],
-    [
-      "Payment",
-      "Order",
-      "Payment ID / checkout URL",
-      "return"
-    ],
-    [
-      "Order",
-      "Order",
-      "Commit current_payment_id",
-      "call"
-    ],
-    [
-      "Order",
-      "Gateway",
-      "201 OrderOut",
-      "return"
-    ],
-    [
-      "Gateway",
-      "Customer",
-      "201 PENDING + checkout_url",
-      "return"
-    ]
+  "steps": [
+    {
+      "kind": "note",
+      "text": "Gateway xác minh JWT; Order kiểm tra role customer và dữ liệu đầu vào.\nCác lời gọi giữa service dùng X-Internal-Key."
+    },
+    {
+      "kind": "message",
+      "from": "C",
+      "to": "O",
+      "text": "POST /orders",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "O",
+      "to": "R",
+      "text": "POST /internal/\nmenu-items/lookup",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "R",
+      "to": "O",
+      "text": "Giá, tên món, nhà hàng\nvà trạng thái bán",
+      "style": "return"
+    },
+    {
+      "kind": "message",
+      "from": "O",
+      "to": "O",
+      "text": "Kiểm tra cùng nhà hàng, còn bán; tính subtotal",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "O",
+      "to": "D",
+      "text": "POST /internal/shipping-fee",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "D",
+      "to": "O",
+      "text": "distance_km, shipping_fee",
+      "style": "return"
+    },
+    {
+      "kind": "message",
+      "from": "O",
+      "to": "O",
+      "text": "Kiểm tra tổng tiền; COMMIT PENDING + snapshot món",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "O",
+      "to": "O",
+      "text": "Khóa và đọc lại đơn; kiểm tra trạng thái hiện tại",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "O",
+      "to": "P",
+      "text": "POST /internal/payments\norder_id, user_id, amount",
+      "style": "call"
+    },
+    {
+      "kind": "ref",
+      "text": "Tạo hoặc dùng lại Checkout; xem 09b và 11. Không có transaction xuyên hai DB."
+    },
+    {
+      "kind": "alt",
+      "branches": [
+        {
+          "label": "Payment trả phiên hợp lệ",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "O",
+              "text": "200/201 · payment_id, checkout_url",
+              "style": "return"
+            },
+            {
+              "kind": "message",
+              "from": "O",
+              "to": "O",
+              "text": "Lưu current_payment_id; COMMIT",
+              "style": "call"
+            },
+            {
+              "kind": "message",
+              "from": "O",
+              "to": "C",
+              "text": "201 · đơn PENDING + checkout_url",
+              "style": "return"
+            }
+          ]
+        },
+        {
+          "label": "Payment không sẵn sàng / lỗi kết nối",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "O",
+              "text": "Lỗi từ Payment client",
+              "style": "return"
+            },
+            {
+              "kind": "message",
+              "from": "O",
+              "to": "C",
+              "text": "503 PAYMENT_UNAVAILABLE\norder_id; thử POST /orders/{order_id}/pay",
+              "style": "return"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "text": "Restaurant/Delivery lỗi trước COMMIT: chưa tạo đơn. Lỗi Payment sau COMMIT: đơn đã lưu.\nNhánh xung đột 409 được giữ nguyên; hình minh họa đơn mới, chưa có cập nhật đồng thời."
+    }
+  ],
+  "sources": [
+    "services/order/app/routers/public.py:create_order",
+    "services/order/app/services/orders.py:create_order,_lock_order",
+    "services/payment/app/services/payments.py:create_payment"
   ]
 }

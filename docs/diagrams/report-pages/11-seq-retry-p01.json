@@ -1,0 +1,80 @@
+{
+  "id": "11-seq-retry",
+  "title": "11 · Thanh toán lại hoặc lấy lại Checkout · Phần 1/3",
+  "subtitle": "Bắt đầu · còn tiếp phần 2. Các nhánh alt chọn theo điều kiện; không thực hiện tuần tự mọi nhánh.",
+  "participants": [
+    {
+      "id": "C",
+      "label": "Customer"
+    },
+    {
+      "id": "G",
+      "label": "Gateway"
+    },
+    {
+      "id": "O",
+      "label": "Order"
+    },
+    {
+      "id": "P",
+      "label": "Payment"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "message",
+      "from": "C",
+      "to": "G",
+      "text": "POST /orders/{order_id}/pay\nBearer JWT",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "G",
+      "to": "O",
+      "text": "Xác minh JWT; chuyển tiếp\nyêu cầu và danh tính",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "O",
+      "to": "O",
+      "text": "Khóa dòng; kiểm tra chủ đơn\nvà PENDING / PAYMENT_FAILED",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "O",
+      "to": "P",
+      "text": "POST /internal/payments\norder_id, user_id, amount",
+      "style": "call"
+    },
+    {
+      "kind": "ref",
+      "text": "Tạo hoặc dùng lại Checkout — xem hình 09b. Khóa theo order_id; kiểm tra payment đã thành công và dấu hủy."
+    },
+    {
+      "kind": "alt",
+      "branches": [
+        {
+          "label": "Có Checkout hợp lệ · còn tiếp",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "O",
+              "text": "200 dùng lại / 201 tạo mới\npayment_id, checkout_url",
+              "style": "return"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "services/order/app/routers/public.py:pay_order",
+    "services/order/app/services/orders.py:pay_order,_lock_owned_order",
+    "services/order/app/clients/payment.py:PaymentClient.create",
+    "services/payment/app/services/payments.py:create_payment,_materialize"
+  ]
+}

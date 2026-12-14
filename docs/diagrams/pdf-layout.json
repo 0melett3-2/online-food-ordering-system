@@ -1,0 +1,310 @@
+[
+  {
+    "diagram": "01-use-case",
+    "part": 1,
+    "page": 3,
+    "format": "A3 dọc",
+    "estimated_body_point_size": 10.65
+  },
+  {
+    "diagram": "02-architecture",
+    "part": 1,
+    "page": 4,
+    "format": "A3 dọc",
+    "estimated_body_point_size": 12.61
+  },
+  {
+    "diagram": "02b-internal-calls",
+    "part": 1,
+    "page": 5,
+    "format": "A4 dọc",
+    "estimated_body_point_size": 10.81
+  },
+  {
+    "diagram": "03-erd-auth",
+    "part": 1,
+    "page": 6,
+    "format": "A4 ngang",
+    "estimated_body_point_size": 12.39
+  },
+  {
+    "diagram": "04-erd-restaurant",
+    "part": 1,
+    "page": 7,
+    "format": "A4 dọc",
+    "estimated_body_point_size": 9.8
+  },
+  {
+    "diagram": "05-erd-order",
+    "part": 1,
+    "page": 8,
+    "format": "A3 dọc",
+    "estimated_body_point_size": 11.65
+  },
+  {
+    "diagram": "06-erd-payment",
+    "part": 1,
+    "page": 9,
+    "format": "A3 dọc",
+    "estimated_body_point_size": 11.54
+  },
+  {
+    "diagram": "07-erd-delivery",
+    "part": 1,
+    "page": 10,
+    "format": "A4 dọc",
+    "estimated_body_point_size": 9.4
+  },
+  {
+    "diagram": "08-seq-auth",
+    "part": 1,
+    "page": 11,
+    "format": "A4 dọc",
+    "estimated_body_point_size": 11.26
+  },
+  {
+    "diagram": "08-seq-auth",
+    "part": 2,
+    "page": 12,
+    "format": "A4 dọc",
+    "estimated_body_point_size": 11.26
+  },
+  {
+    "diagram": "09-seq-create-order",
+    "part": 1,
+    "page": 13,
+    "format": "A4 dọc",
+    "estimated_body_point_size": 9.21
+  },
+  {
+    "diagram": "09-seq-create-order",
+    "part": 2,
+    "page": 14,
+    "format": "A4 dọc",
+    "estimated_body_point_size": 9.21
+  },
+  {
+    "diagram": "09b-seq-checkout-session",
+    "part": 1,
+    "page": 15,
+    "format": "A4 dọc",
+    "estimated_body_point_size": 10.6
+  },
+  {
+    "diagram": "09b-seq-checkout-session",
+    "part": 2,
+    "page": 16,
+    "format": "A4 dọc",
+    "estimated_body_point_size": 11.26
+  },
+  {
+    "diagram": "10-seq-payment-webhook",
+    "part": 1,
+    "page": 17,
+    "format": "A4 dọc",
+    "estimated_body_point_size": 11.26
+  },
+  {
+    "diagram": "10-seq-payment-webhook",
+    "part": 2,
+    "page": 18,
+    "format": "A4 dọc",
+    "estimated_body_point_size": 11.26
+  },
+  {
+    "diagram": "10-seq-payment-webhook",
+    "part": 3,
+    "page": 19,
+    "format": "A4 dọc",
+    "estimated_body_point_size": 11.26
+  },
+  {
+    "diagram": "10b-seq-create-shipment",
+    "part": 1,
+    "page": 20,
+    "format": "A4 dọc",
+    "estimated_body_point_size": 11.26
+  },
+  {
+    "diagram": "10b-seq-create-shipment",
+    "part": 2,
+    "page": 21,
+    "format": "A4 dọc",
+    "estimated_body_point_size": 11.26
+  },
+  {
+    "diagram": "10c-seq-webhook-retry",
+    "part": 1,
+    "page": 22,
+    "format": "A4 dọc",
+    "estimated_body_point_size": 11.26
+  },
+  {
+    "diagram": "10c-seq-webhook-retry",
+    "part": 2,
+    "page": 23,
+    "format": "A4 dọc",
+    "estimated_body_point_size": 11.26
+  },
+  {
+    "diagram": "11-seq-retry",
+    "part": 1,
+    "page": 24,
+    "format": "A4 dọc",
+    "estimated_body_point_size": 11.26
+  },
+  {
+    "diagram": "11-seq-retry",
+    "part": 2,
+    "page": 25,
+    "format": "A4 dọc",
+    "estimated_body_point_size": 11.26
+  },
+  {
+    "diagram": "11-seq-retry",
+    "part": 3,
+    "page": 26,
+    "format": "A4 dọc",
+    "estimated_body_point_size": 11.26
+  },
+  {
+    "diagram": "11b-seq-expired-payment",
+    "part": 1,
+    "page": 27,
+    "format": "A4 dọc",
+    "estimated_body_point_size": 11.26
+  },
+  {
+    "diagram": "11b-seq-expired-payment",
+    "part": 2,
+    "page": 28,
+    "format": "A4 dọc",
+    "estimated_body_point_size": 10.95
+  },
+  {
+    "diagram": "11b-seq-expired-payment",
+    "part": 3,
+    "page": 29,
+    "format": "A4 dọc",
+    "estimated_body_point_size": 11.26
+  },
+  {
+    "diagram": "12-seq-cancel",
+    "part": 1,
+    "page": 30,
+    "format": "A4 dọc",
+    "estimated_body_point_size": 11.18
+  },
+  {
+    "diagram": "12-seq-cancel",
+    "part": 2,
+    "page": 31,
+    "format": "A4 dọc",
+    "estimated_body_point_size": 10.77
+  },
+  {
+    "diagram": "12b-seq-expire-fence",
+    "part": 1,
+    "page": 32,
+    "format": "A4 dọc",
+    "estimated_body_point_size": 11.26
+  },
+  {
+    "diagram": "12b-seq-expire-fence",
+    "part": 2,
+    "page": 33,
+    "format": "A4 dọc",
+    "estimated_body_point_size": 11.26
+  },
+  {
+    "diagram": "12b-seq-expire-fence",
+    "part": 3,
+    "page": 34,
+    "format": "A4 dọc",
+    "estimated_body_point_size": 11.26
+  },
+  {
+    "diagram": "13-seq-delivery",
+    "part": 1,
+    "page": 35,
+    "format": "A4 dọc",
+    "estimated_body_point_size": 10.72
+  },
+  {
+    "diagram": "13-seq-delivery",
+    "part": 2,
+    "page": 36,
+    "format": "A4 dọc",
+    "estimated_body_point_size": 11.26
+  },
+  {
+    "diagram": "13-seq-delivery",
+    "part": 3,
+    "page": 37,
+    "format": "A4 dọc",
+    "estimated_body_point_size": 11.26
+  },
+  {
+    "diagram": "13-seq-delivery",
+    "part": 4,
+    "page": 38,
+    "format": "A4 dọc",
+    "estimated_body_point_size": 11.26
+  },
+  {
+    "diagram": "13b-seq-tracking",
+    "part": 1,
+    "page": 39,
+    "format": "A4 dọc",
+    "estimated_body_point_size": 11.26
+  },
+  {
+    "diagram": "13b-seq-tracking",
+    "part": 2,
+    "page": 40,
+    "format": "A4 dọc",
+    "estimated_body_point_size": 11.26
+  },
+  {
+    "diagram": "13b-seq-tracking",
+    "part": 3,
+    "page": 41,
+    "format": "A4 dọc",
+    "estimated_body_point_size": 11.26
+  },
+  {
+    "diagram": "14-state-order",
+    "part": 1,
+    "page": 42,
+    "format": "A3 ngang",
+    "estimated_body_point_size": 11.81
+  },
+  {
+    "diagram": "15-state-payment",
+    "part": 1,
+    "page": 43,
+    "format": "A4 dọc",
+    "estimated_body_point_size": 9.44
+  },
+  {
+    "diagram": "16-state-shipment",
+    "part": 1,
+    "page": 44,
+    "format": "A4 dọc",
+    "estimated_body_point_size": 10.05
+  },
+  {
+    "diagram": "17-deployment",
+    "part": 1,
+    "page": 45,
+    "format": "A3 dọc",
+    "estimated_body_point_size": 8.79
+  },
+  {
+    "diagram": "18-component",
+    "part": 1,
+    "page": 46,
+    "format": "A3 dọc",
+    "estimated_body_point_size": 10.38
+  }
+]

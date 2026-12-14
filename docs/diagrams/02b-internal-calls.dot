@@ -1,0 +1,28 @@
+digraph InternalCalls {
+  graph [rankdir=TB, bgcolor="white", pad="0.3", nodesep="1.0", ranksep="0.7", fontname="DejaVu Sans", fontsize=19, fontcolor="#17324D", label="02b · Lời gọi REST nội bộ và callback", labelloc=t, splines=polyline];
+  node [shape=box,style="rounded,filled",fillcolor="#EEF5FA",fontname="DejaVu Sans",fontsize=14,color="#17324D",fontcolor="#17324D",margin="0.25,0.18",penwidth=1.3];
+  edge [fontname="DejaVu Sans",fontsize=13,color="#61798E",fontcolor="#17324D",arrowsize=0.75,penwidth=1.3];
+  order [label="Order\nĐiều phối",fillcolor="#E4F3F1",penwidth=1.8];
+  restaurant [label="Restaurant"];
+  payment [label="Payment"];
+  delivery [label="Delivery"];
+  {rank=same;restaurant;payment;delivery;}
+  order -> restaurant [label="1"];
+  order -> payment [label="2",minlen=2];
+  order -> delivery [label="3",minlen=2];
+  payment -> order [label="4",constraint=false,color="#087F8C",fontcolor="#087F8C"];
+  delivery -> order [label="5",constraint=false,color="#087F8C",fontcolor="#087F8C"];
+  routes [shape=plain,margin=0,label=<
+    <TABLE BORDER="1" COLOR="#A4B5C3" CELLBORDER="0" CELLSPACING="0" CELLPADDING="10">
+      <TR><TD ALIGN="LEFT" BGCOLOR="#17324D"><FONT COLOR="white"><B>Lời gọi</B></FONT></TD><TD ALIGN="LEFT" BGCOLOR="#17324D"><FONT COLOR="white"><B>Endpoint và dữ liệu</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#EEF5FA">1 · Order → Restaurant</TD><TD ALIGN="LEFT">POST /internal/menu-items/lookup<BR ALIGN="LEFT"/><FONT POINT-SIZE="11">Lấy giá, nhà hàng và tình trạng món.</FONT></TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#EEF5FA">2 · Order → Payment</TD><TD ALIGN="LEFT">POST /internal/payments<BR ALIGN="LEFT"/>POST /internal/payments/{order_id}/expire<BR ALIGN="LEFT"/>GET /internal/payments/{order_id}/current</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#EEF5FA">3 · Order → Delivery</TD><TD ALIGN="LEFT">POST /internal/shipping-fee<BR ALIGN="LEFT"/>POST /internal/shipments<BR ALIGN="LEFT"/>GET /internal/shipments/order/{order_id}</TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#E4F3F1">4 · Payment → Order</TD><TD ALIGN="LEFT">PATCH /internal/orders/{order_id}/payment-status<BR ALIGN="LEFT"/><FONT POINT-SIZE="11">SUCCEEDED / FAILED và payment_id.</FONT></TD></TR>
+      <TR><TD ALIGN="LEFT" BGCOLOR="#E4F3F1">5 · Delivery → Order</TD><TD ALIGN="LEFT">PATCH /internal/orders/{order_id}/delivery-status<BR ALIGN="LEFT"/><FONT POINT-SIZE="11">DELIVERING / DELIVERED.</FONT></TD></TR>
+    </TABLE>
+  >];
+  restaurant -> routes [style=invis];payment -> routes [style=invis];delivery -> routes [style=invis];
+  note [shape=note,fillcolor="#F7FAFC",color="#CBD5DF",fontsize=11,label="Mọi lời gọi dùng X-Internal-Key, đi trực tiếp qua mạng Docker backend.\lMũi tên xanh là callback: một request HTTP mới, không phải response.\lGateway chặn /internal/*; Auth không tham gia luồng điều phối này.\l"];
+  routes -> note [style=invis];
+}

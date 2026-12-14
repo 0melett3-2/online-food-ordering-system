@@ -1,0 +1,91 @@
+{
+  "id": "08-seq-auth",
+  "title": "08 · Đăng nhập và xác thực JWT · Phần 2/2",
+  "subtitle": "Tiếp phần 1 · hết sơ đồ. Các nhánh alt chọn theo điều kiện; không thực hiện tuần tự mọi nhánh.",
+  "participants": [
+    {
+      "id": "U",
+      "label": "Người dùng"
+    },
+    {
+      "id": "G",
+      "label": "Gateway"
+    },
+    {
+      "id": "A",
+      "label": "Auth"
+    },
+    {
+      "id": "D",
+      "label": "auth_db"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "group",
+      "label": "Yêu cầu sau đăng nhập hợp lệ",
+      "steps": [
+        {
+          "kind": "message",
+          "from": "U",
+          "to": "G",
+          "text": "GET /auth/me\nAuthorization: Bearer JWT",
+          "style": "call"
+        },
+        {
+          "kind": "message",
+          "from": "G",
+          "to": "G",
+          "text": "Xác minh HS256, exp, sub, role;\nloại header danh tính từ client",
+          "style": "call"
+        },
+        {
+          "kind": "message",
+          "from": "G",
+          "to": "A",
+          "text": "GET /auth/me\nX-User-Id, X-User-Role",
+          "style": "call"
+        },
+        {
+          "kind": "message",
+          "from": "A",
+          "to": "D",
+          "text": "SELECT user theo id",
+          "style": "call"
+        },
+        {
+          "kind": "message",
+          "from": "D",
+          "to": "A",
+          "text": "User",
+          "style": "return"
+        },
+        {
+          "kind": "message",
+          "from": "A",
+          "to": "G",
+          "text": "200 · UserOut",
+          "style": "return"
+        },
+        {
+          "kind": "message",
+          "from": "G",
+          "to": "U",
+          "text": "200 · Thông tin tài khoản",
+          "style": "return"
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "text": "JWT thiếu/sai/hết hạn: Gateway trả 401. User đã bị xóa: Auth trả 401. UserOut không chứa mật khẩu hoặc hash."
+    }
+  ],
+  "sources": [
+    "services/auth/app/routers/public.py:login,me",
+    "services/auth/app/services/users.py:authenticate",
+    "services/auth/app/security.py:verify_password,create_access_token",
+    "gateway/app/proxy.py:authenticate,forward_headers",
+    "gateway/app/security.py:decode_token"
+  ]
+}

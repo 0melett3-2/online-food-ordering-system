@@ -1,0 +1,141 @@
+{
+  "id": "10c-seq-webhook-retry",
+  "title": "10c · Nhận lại hoặc bỏ qua webhook",
+  "subtitle": "Gateway được lược khỏi lifeline; mọi webhook vẫn đi qua ngrok/Gateway.",
+  "participants": [
+    {
+      "id": "S",
+      "label": "Stripe"
+    },
+    {
+      "id": "P",
+      "label": "Payment"
+    },
+    {
+      "id": "O",
+      "label": "Order"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "message",
+      "from": "S",
+      "to": "P",
+      "text": "POST /payments/webhook/stripe",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "P",
+      "to": "P",
+      "text": "Xác minh chữ ký trên raw body; đọc loại sự kiện",
+      "style": "call"
+    },
+    {
+      "kind": "alt",
+      "branches": [
+        {
+          "label": "Sai / thiếu chữ ký",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "S",
+              "text": "400 INVALID_SIGNATURE",
+              "style": "return"
+            }
+          ]
+        },
+        {
+          "label": "Loại không xử lý hoặc completed chưa paid",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "S",
+              "text": "200 ignored",
+              "style": "return"
+            }
+          ]
+        },
+        {
+          "label": "Không tìm thấy session hoặc reservation phù hợp",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "S",
+              "text": "200 unknown_session",
+              "style": "return"
+            }
+          ]
+        },
+        {
+          "label": "Sự kiện đã processed=true",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "S",
+              "text": "200 duplicate",
+              "style": "return"
+            }
+          ]
+        },
+        {
+          "label": "Event đã lưu nhưng processed=false; cần báo Order",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "P",
+              "text": "Khóa, đọc lại attempt/event; COMMIT trước callback",
+              "style": "call"
+            },
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "O",
+              "text": "PATCH payment-status\nstatus, payment_id",
+              "style": "call"
+            },
+            {
+              "kind": "message",
+              "from": "O",
+              "to": "P",
+              "text": "200 · updated / ignored",
+              "style": "return"
+            },
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "P",
+              "text": "Đánh dấu processed=true; COMMIT",
+              "style": "call"
+            },
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "S",
+              "text": "200 processed",
+              "style": "return"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "text": "Nhánh cuối minh họa Order đã hoạt động lại. Nếu vẫn lỗi → 500, processed vẫn false.\nEvent mới theo luồng 10 hoặc 11b; session/amount mismatch trả 500 và không xử lý tiếp."
+    },
+    {
+      "kind": "note",
+      "text": "Có thể gọi callback hơn một lần. Khóa dòng và kiểm tra trạng thái ở Order\nngăn tác động lặp; hệ thống không tuyên bố xử lý exactly-once."
+    }
+  ],
+  "sources": [
+    "services/payment/app/services/payments.py:handle_webhook",
+    "services/payment/app/clients/order.py:OrderClient.report_payment",
+    "services/order/app/services/orders.py:apply_payment_status"
+  ]
+}

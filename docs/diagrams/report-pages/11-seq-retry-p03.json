@@ -1,0 +1,82 @@
+{
+  "id": "11-seq-retry",
+  "title": "11 · Thanh toán lại hoặc lấy lại Checkout · Phần 3/3",
+  "subtitle": "Tiếp phần 2 · hết sơ đồ. Các nhánh alt chọn theo điều kiện; không thực hiện tuần tự mọi nhánh.",
+  "participants": [
+    {
+      "id": "C",
+      "label": "Customer"
+    },
+    {
+      "id": "G",
+      "label": "Gateway"
+    },
+    {
+      "id": "O",
+      "label": "Order"
+    },
+    {
+      "id": "P",
+      "label": "Payment"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "alt",
+      "branches": [
+        {
+          "label": "Xung đột nghiệp vụ · tiếp",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "G",
+              "to": "C",
+              "text": "409 · Yêu cầu bị từ chối",
+              "style": "return"
+            }
+          ]
+        },
+        {
+          "label": "Payment lỗi hoặc chưa đối soát được",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "O",
+              "text": "502 / 503 hoặc lỗi kết nối",
+              "style": "return"
+            },
+            {
+              "kind": "message",
+              "from": "O",
+              "to": "G",
+              "text": "503 PAYMENT_UNAVAILABLE",
+              "style": "return"
+            },
+            {
+              "kind": "message",
+              "from": "G",
+              "to": "C",
+              "text": "503 · Chưa có Checkout hợp lệ",
+              "style": "return"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "text": "Phiên open + unpaid có URL được dùng lại. Chỉ thay phiên khi xác nhận expired + unpaid; kết quả chưa rõ phải phục hồi cùng idempotency key hoặc đối soát."
+    },
+    {
+      "kind": "note",
+      "text": "Không phải chủ đơn: 404. Role khác customer: 403. Trạng thái ngoài PENDING / PAYMENT_FAILED: 409; các nhánh này dừng trước khi gọi Payment."
+    }
+  ],
+  "sources": [
+    "services/order/app/routers/public.py:pay_order",
+    "services/order/app/services/orders.py:pay_order,_lock_owned_order",
+    "services/order/app/clients/payment.py:PaymentClient.create",
+    "services/payment/app/services/payments.py:create_payment,_materialize"
+  ]
+}

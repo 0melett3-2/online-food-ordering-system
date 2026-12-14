@@ -1,6 +1,35 @@
 digraph G {
-graph [rankdir=LR, bgcolor="white", pad="0.25", nodesep="0.35", ranksep="0.6", fontname="DejaVu Sans", splines=polyline];
-node [shape=box,style="rounded,filled",fillcolor="#dbeafe",color="#173653",fontname="DejaVu Sans",fontsize=11,margin="0.15,0.09"];
-edge [color="#52738e",fontcolor="#20374d",fontname="DejaVu Sans",fontsize=9,arrowsize=.7];
-start [shape=point,width=.15,fillcolor="#173653"]; p [label="PENDING"]; s [label="SUCCEEDED",fillcolor="#dff3eb"]; f [label="FAILED",fillcolor="#fff0ce"]; c [label="CANCELLED",fillcolor="#eef2f6"]; start -> p; p -> s [label="signed paid event"]; p -> f [label="expired / unpaid confirmed"]; p -> c [label="cancel / expire"]; f -> s [style=dashed,label="late signed paid event"]; c -> s [style=dashed,label="late signed paid event"];
+  graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=19,
+         fontcolor="#17324D", label="15 · Trạng thái của một Payment attempt", labelloc=t, labeljust=l,
+         pad="0.28", nodesep="0.55", ranksep="0.65", splines=polyline,
+         outputorder=edgesfirst, margin=0];
+  node [fontname="DejaVu Sans", fontsize=12, color="#17324D", fontcolor="#17324D",
+        shape=box, style="rounded,filled", fillcolor="#EEF5FA", penwidth=1.35,
+        margin="0.20,0.14"];
+  edge [fontname="DejaVu Sans", fontsize=12, color="#087F8C", fontcolor="#17324D",
+        penwidth=1.35, arrowsize=0.8];
+  start [shape=circle, width=0.13, height=0.13, label="", style=filled, fillcolor="#17324D"];
+  PENDING [label="PENDING
+Đã lưu reservation"];
+  FAILED [label="FAILED
+Phiên hết hạn"];
+  CANCELLED [label="CANCELLED
+Đã đóng phiên khi hủy đơn"];
+  SUCCEEDED [label="SUCCEEDED
+Đã nhận tiền", fillcolor="#DCEFE9"];
+  start -> PENDING [label="Tạo attempt mới / lưu tham số Stripe + key
+commit trước lời gọi Stripe"];
+  PENDING -> FAILED [label="webhook session.expired
+hoặc /pay đối soát: expired + unpaid"];
+  PENDING -> CANCELLED [label="Yêu cầu hủy từ Order
+[phiên đã đóng, chưa thu tiền]"];
+  PENDING -> SUCCEEDED [label="webhook session.completed
+[paid và xác thực hợp lệ]"];
+  FAILED -> SUCCEEDED [label="completed/paid đến muộn
+[xác thực hợp lệ]"];
+  CANCELLED -> SUCCEEDED [label="completed/paid đến muộn
+[xác thực hợp lệ] / ghi log"];
+  {rank=same; FAILED; CANCELLED;}
+  semantics [shape=box, style="rounded,filled", fillcolor="#F6F8FA", color="#B7C5D3", fontcolor="#526477", label="NGỮ NGHĨA VÀ GIỚI HẠN\n“session.*” là checkout.session.*. Chuyển SUCCEEDED dựa trên webhook completed/paid.\nSau SUCCEEDED không có chuyển trạng thái lùi; webhook expired không ghi đè thành công.\nFAILED → SUCCEEDED và CANCELLED → SUCCEEDED ghi nhận sự thật đã thu tiền.\nCác nhánh này không tự mở lại Order CANCELLED và không tự hoàn tiền.\nThanh toán lại an toàn tạo một hàng payments mới với PENDING;\nkhông có chuyển FAILED → PENDING trên cùng attempt.\nPhiên chưa rõ kết quả phải được đối soát; hết hạn theo đồng hồ local chưa đủ.\nTrả về cancel_url của Checkout không tự hủy Payment hoặc Order."];
+  SUCCEEDED -> semantics [style=invis];
 }

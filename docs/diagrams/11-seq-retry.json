@@ -1,125 +1,161 @@
 {
+  "id": "11-seq-retry",
+  "title": "11 · Thanh toán lại hoặc lấy lại Checkout",
+  "subtitle": "POST /orders/{order_id}/pay · Chỉ customer sở hữu đơn.",
   "participants": [
-    "Stripe",
-    "Gateway",
-    "Payment",
-    "Order",
-    "Customer"
+    {
+      "id": "C",
+      "label": "Customer"
+    },
+    {
+      "id": "G",
+      "label": "Gateway"
+    },
+    {
+      "id": "O",
+      "label": "Order"
+    },
+    {
+      "id": "P",
+      "label": "Payment"
+    }
   ],
-  "messages": [
-    [
-      "Stripe",
-      "Gateway",
-      "checkout.session.expired",
-      "call"
-    ],
-    [
-      "Gateway",
-      "Payment",
-      "Forward signed webhook",
-      "call"
-    ],
-    [
-      "Payment",
-      "Payment",
-      "PENDING -> FAILED; commit",
-      "call"
-    ],
-    [
-      "Payment",
-      "Order",
-      "PATCH payment-status FAILED (latest)",
-      "call"
-    ],
-    [
-      "Order",
-      "Payment",
-      "GET /internal/payments/{id}/current",
-      "call"
-    ],
-    [
-      "Payment",
-      "Order",
-      "Current payment ID and status",
-      "return"
-    ],
-    [
-      "Order",
-      "Order",
-      "Validate current; PAYMENT_FAILED",
-      "call"
-    ],
-    [
-      "Order",
-      "Payment",
-      "200 updated / ignored",
-      "return"
-    ],
-    [
-      "Payment",
-      "Gateway",
-      "200 processed",
-      "return"
-    ],
-    [
-      "Gateway",
-      "Stripe",
-      "200 OK",
-      "return"
-    ],
-    [
-      "Customer",
-      "Gateway",
-      "POST /orders/{id}/pay",
-      "call"
-    ],
-    [
-      "Gateway",
-      "Order",
-      "Owner and status check",
-      "call"
-    ],
-    [
-      "Order",
-      "Payment",
-      "POST /internal/payments",
-      "call"
-    ],
-    [
-      "Payment",
-      "Stripe",
-      "Create / recover valid Checkout",
-      "call"
-    ],
-    [
-      "Stripe",
-      "Payment",
-      "Session data",
-      "return"
-    ],
-    [
-      "Payment",
-      "Order",
-      "Payment ID and URL",
-      "return"
-    ],
-    [
-      "Order",
-      "Order",
-      "Set current_payment_id; PENDING",
-      "call"
-    ],
-    [
-      "Order",
-      "Gateway",
-      "200 OrderOut",
-      "return"
-    ],
-    [
-      "Gateway",
-      "Customer",
-      "200 checkout_url",
-      "return"
-    ]
+  "steps": [
+    {
+      "kind": "message",
+      "from": "C",
+      "to": "G",
+      "text": "POST /orders/{order_id}/pay\nBearer JWT",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "G",
+      "to": "O",
+      "text": "Xác minh JWT; chuyển tiếp\nyêu cầu và danh tính",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "O",
+      "to": "O",
+      "text": "Khóa dòng; kiểm tra chủ đơn\nvà PENDING / PAYMENT_FAILED",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "O",
+      "to": "P",
+      "text": "POST /internal/payments\norder_id, user_id, amount",
+      "style": "call"
+    },
+    {
+      "kind": "ref",
+      "text": "Tạo hoặc dùng lại Checkout — xem hình 09b. Khóa theo order_id; kiểm tra payment đã thành công và dấu hủy."
+    },
+    {
+      "kind": "alt",
+      "branches": [
+        {
+          "label": "Có Checkout hợp lệ",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "O",
+              "text": "200 dùng lại / 201 tạo mới\npayment_id, checkout_url",
+              "style": "return"
+            },
+            {
+              "kind": "message",
+              "from": "O",
+              "to": "O",
+              "text": "Lưu current_payment_id;\nPAYMENT_FAILED → PENDING; COMMIT",
+              "style": "call"
+            },
+            {
+              "kind": "message",
+              "from": "O",
+              "to": "G",
+              "text": "200 · PENDING + checkout_url",
+              "style": "return"
+            },
+            {
+              "kind": "message",
+              "from": "G",
+              "to": "C",
+              "text": "200 · Kết quả thanh toán lại",
+              "style": "return"
+            }
+          ]
+        },
+        {
+          "label": "Xung đột nghiệp vụ",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "O",
+              "text": "409 · Đã thu tiền, đã hủy\nhoặc thông tin không khớp",
+              "style": "return"
+            },
+            {
+              "kind": "message",
+              "from": "O",
+              "to": "G",
+              "text": "409 · Giữ lỗi xung đột",
+              "style": "return"
+            },
+            {
+              "kind": "message",
+              "from": "G",
+              "to": "C",
+              "text": "409 · Yêu cầu bị từ chối",
+              "style": "return"
+            }
+          ]
+        },
+        {
+          "label": "Payment lỗi hoặc chưa đối soát được",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "O",
+              "text": "502 / 503 hoặc lỗi kết nối",
+              "style": "return"
+            },
+            {
+              "kind": "message",
+              "from": "O",
+              "to": "G",
+              "text": "503 PAYMENT_UNAVAILABLE",
+              "style": "return"
+            },
+            {
+              "kind": "message",
+              "from": "G",
+              "to": "C",
+              "text": "503 · Chưa có Checkout hợp lệ",
+              "style": "return"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "text": "Phiên open + unpaid có URL được dùng lại. Chỉ thay phiên khi xác nhận expired + unpaid; kết quả chưa rõ phải phục hồi cùng idempotency key hoặc đối soát."
+    },
+    {
+      "kind": "note",
+      "text": "Không phải chủ đơn: 404. Role khác customer: 403. Trạng thái ngoài PENDING / PAYMENT_FAILED: 409; các nhánh này dừng trước khi gọi Payment."
+    }
+  ],
+  "sources": [
+    "services/order/app/routers/public.py:pay_order",
+    "services/order/app/services/orders.py:pay_order,_lock_owned_order",
+    "services/order/app/clients/payment.py:PaymentClient.create",
+    "services/payment/app/services/payments.py:create_payment,_materialize"
   ]
 }

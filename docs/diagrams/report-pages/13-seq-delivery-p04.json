@@ -1,0 +1,80 @@
+{
+  "id": "13-seq-delivery",
+  "title": "13 · Cập nhật và đồng bộ trạng thái giao hàng · Phần 4/4",
+  "subtitle": "Tiếp phần 3 · hết sơ đồ. Các nhánh alt chọn theo điều kiện; không thực hiện tuần tự mọi nhánh.",
+  "participants": [
+    {
+      "id": "A",
+      "label": "Admin"
+    },
+    {
+      "id": "G",
+      "label": "Gateway"
+    },
+    {
+      "id": "D",
+      "label": "Delivery"
+    },
+    {
+      "id": "O",
+      "label": "Order"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "group",
+      "label": "Chỉ với yêu cầu được chấp nhận · tiếp",
+      "steps": [
+        {
+          "kind": "alt",
+          "branches": [
+            {
+              "label": "Shipment = DELIVERING / DELIVERED · tiếp",
+              "steps": [
+                {
+                  "kind": "alt",
+                  "branches": [
+                    {
+                      "label": "Không nhận 200 sau số lần thử cấu hình · tiếp",
+                      "steps": [
+                        {
+                          "kind": "message",
+                          "from": "D",
+                          "to": "G",
+                          "text": "200 · order_sync = FAILED",
+                          "style": "return"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "message",
+          "from": "G",
+          "to": "A",
+          "text": "200 · id, status, order_sync",
+          "style": "return"
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "text": "order_sync=FAILED: admin gửi lại đúng DELIVERING / DELIVERED hiện tại để đồng bộ; không thêm ShipmentEvent hoặc sửa ghi chú cũ."
+    },
+    {
+      "kind": "note",
+      "text": "CREATED → PICKING_UP → DELIVERING → DELIVERED. Order: PAID → DELIVERING → COMPLETED; DELIVERED có thể khôi phục bước DELIVERING bị bỏ lỡ. order_sync=OK chỉ xác nhận callback trả 200; kết quả có thể là ignored."
+    }
+  ],
+  "sources": [
+    "services/delivery/app/services/shipments.py:update_status",
+    "services/delivery/app/routers/public.py:update_shipment_status",
+    "services/delivery/app/clients/order.py:OrderClient.report_delivery",
+    "services/order/app/services/orders.py:apply_delivery_status",
+    "services/delivery/tests/test_shipments.py:test_order_sync_failure_keeps_status_and_resend_retries"
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "status": "PASS",
+  "source_commit": "0f9d822037e31a1540713d3143c1252e86bfcb89",
+  "scope": "static conformance and artifact checks; no new application test run",
+  "logical_diagrams": 25,
+  "original_groups": 18,
+  "report_figure_pages": 44,
+  "report_pdf_pages": 46,
+  "rendered_files": {
+    "svg": 69,
+    "png": 69,
+    "pdf": 69
+  },
+  "png_resolution_dpi": 300,
+  "sequence_message_count": 163,
+  "sequence_pagination": [
+    {
+      "id": "08-seq-auth",
+      "participant_count": 4,
+      "messages_notes_refs_and_branch_guards": "preserved",
+      "leaf_count": 16
+    },
+    {
+      "id": "09-seq-create-order",
+      "participant_count": 5,
+      "messages_notes_refs_and_branch_guards": "preserved",
+      "leaf_count": 17
+    },
+    {
+      "id": "09b-seq-checkout-session",
+      "participant_count": 4,
+      "messages_notes_refs_and_branch_guards": "preserved",
+      "leaf_count": 17
+    },
+    {
+      "id": "10-seq-payment-webhook",
+      "participant_count": 4,
+      "messages_notes_refs_and_branch_guards": "preserved",
+      "leaf_count": 16
+    },
+    {
+      "id": "10b-seq-create-shipment",
+      "participant_count": 4,
+      "messages_notes_refs_and_branch_guards": "preserved",
+      "leaf_count": 13
+    },
+    {
+      "id": "10c-seq-webhook-retry",
+      "participant_count": 3,
+      "messages_notes_refs_and_branch_guards": "preserved",
+      "leaf_count": 13
+    },
+    {
+      "id": "11-seq-retry",
+      "participant_count": 4,
+      "messages_notes_refs_and_branch_guards": "preserved",
+      "leaf_count": 17
+    },
+    {
+      "id": "11b-seq-expired-payment",
+      "participant_count": 4,
+      "messages_notes_refs_and_branch_guards": "preserved",
+      "leaf_count": 19
+    },
+    {
+      "id": "12-seq-cancel",
+      "participant_count": 4,
+      "messages_notes_refs_and_branch_guards": "preserved",
+      "leaf_count": 17
+    },
+    {
+      "id": "12b-seq-expire-fence",
+      "participant_count": 3,
+      "messages_notes_refs_and_branch_guards": "preserved",
+      "leaf_count": 15
+    },
+    {
+      "id": "13-seq-delivery",
+      "participant_count": 4,
+      "messages_notes_refs_and_branch_guards": "preserved",
+      "leaf_count": 17
+    },
+    {
+      "id": "13b-seq-tracking",
+      "participant_count": 4,
+      "messages_notes_refs_and_branch_guards": "preserved",
+      "leaf_count": 15
+    }
+  ],
+  "model_columns_checked": 71,
+  "database_tables_checked": 10,
+  "state_business_edges": {
+    "Order": 6,
+    "Payment": 5,
+    "Shipment": 3
+  },
+  "pdf_out_of_page_text": 0,
+  "broken_local_markdown_links": 0,
+  "source_references_verified": 43
+}

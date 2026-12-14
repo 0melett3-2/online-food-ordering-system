@@ -1,6 +1,22 @@
 digraph G {
-graph [rankdir=LR, bgcolor="white", pad="0.25", nodesep="0.35", ranksep="0.6", fontname="DejaVu Sans", splines=polyline];
-node [shape=box,style="rounded,filled",fillcolor="#dbeafe",color="#173653",fontname="DejaVu Sans",fontsize=11,margin="0.15,0.09"];
-edge [color="#52738e",fontcolor="#20374d",fontname="DejaVu Sans",fontsize=9,arrowsize=.7];
-start [shape=point,width=.15,fillcolor="#173653"]; c [label="CREATED"]; p [label="PICKING_UP"]; d [label="DELIVERING"]; f [label="DELIVERED",shape=doublecircle,fillcolor="#dff3eb"]; start -> c; c -> p [label="admin"]; p -> d [label="admin / notify Order"]; d -> f [label="admin / notify Order"]; d -> d [style=dashed,label="resync only"]; f -> f [style=dashed,label="resync only"];
+  graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=19,
+         fontcolor="#17324D", label="16 · Trạng thái Shipment và đồng bộ lại Order", labelloc=t, labeljust=l,
+         pad="0.28", nodesep="0.55", ranksep="0.65", splines=polyline,
+         outputorder=edgesfirst, margin=0];
+  node [fontname="DejaVu Sans", fontsize=12, color="#17324D", fontcolor="#17324D",
+        shape=box, style="rounded,filled", fillcolor="#EEF5FA", penwidth=1.35,
+        margin="0.20,0.14"];
+  edge [fontname="DejaVu Sans", fontsize=12, color="#087F8C", fontcolor="#17324D",
+        penwidth=1.35, arrowsize=0.8];
+  start [shape=circle, width=0.13, height=0.13, label="", style=filled, fillcolor="#17324D"];
+  CREATED [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD ALIGN="CENTER"><B>CREATED</B><BR/>Đã tạo shipment</TD></TR></TABLE>>];
+  PICKING_UP [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD ALIGN="CENTER"><B>PICKING_UP</B><BR/>Đang lấy món</TD></TR><HR/><TR><TD ALIGN="LEFT">entry / ghi sự kiện PICKING_UP<BR ALIGN="LEFT"/>Không báo Order; order_sync = NOT_REQUIRED</TD></TR></TABLE>>];
+  DELIVERING [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD ALIGN="CENTER"><B>DELIVERING</B><BR/>Đang giao</TD></TR><HR/><TR><TD ALIGN="LEFT">entry / ghi sự kiện DELIVERING; commit; báo Order<BR ALIGN="LEFT"/>nhận lại DELIVERING / chỉ báo lại Order; không thêm event</TD></TR></TABLE>>];
+  DELIVERED [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5"><TR><TD ALIGN="CENTER"><B>DELIVERED</B><BR/>Đã giao — kết thúc nghiệp vụ giao hàng</TD></TR><HR/><TR><TD ALIGN="LEFT">entry / ghi sự kiện DELIVERED; commit; báo Order<BR ALIGN="LEFT"/>nhận lại DELIVERED / chỉ báo lại Order; không thêm event</TD></TR></TABLE>>];
+  start -> CREATED [label="Tạo shipment mới / ghi sự kiện CREATED"];
+  CREATED -> PICKING_UP [label="Admin yêu cầu PICKING_UP"];
+  PICKING_UP -> DELIVERING [label="Admin yêu cầu DELIVERING"];
+  DELIVERING -> DELIVERED [label="Admin yêu cầu DELIVERED"];
+  rules [shape=box, style="rounded,filled", fillcolor="#F6F8FA", color="#B7C5D3", fontcolor="#526477", label="QUY TẮC CHUYỂN TRẠNG THÁI\nChỉ chấp nhận bước kế tiếp; nhảy bước, đi lùi, lặp CREATED/PICKING_UP trả 409.\nHai xử lý “nhận lại” là hành vi nội bộ: trạng thái và lịch sử không thay đổi.\nDELIVERED là trạng thái nghiệp vụ, không vẽ thành ký hiệu UML final.\nCallback tới Order chạy sau commit. Thất bại không hoàn tác shipment:\nHTTP 200 kèm order_sync = FAILED; gửi lại cùng trạng thái để đồng bộ.\norder_sync = OK nghĩa là Order trả HTTP 200; kết quả có thể là ignored.\nNếu trạng thái Order cho phép: DELIVERING làm đơn DELIVERING;\nDELIVERED làm đơn COMPLETED, có bước bù nếu đơn còn PAID."];
+  DELIVERED -> rules [style=invis];
 }

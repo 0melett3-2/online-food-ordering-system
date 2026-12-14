@@ -1,0 +1,104 @@
+{
+  "id": "11b-seq-expired-payment",
+  "title": "11b · Webhook hết hạn và chống sự kiện cũ · Phần 2/3",
+  "subtitle": "Tiếp phần 1 · còn tiếp phần 3. Các nhánh alt chọn theo điều kiện; không thực hiện tuần tự mọi nhánh.",
+  "participants": [
+    {
+      "id": "S",
+      "label": "Stripe"
+    },
+    {
+      "id": "G",
+      "label": "Gateway"
+    },
+    {
+      "id": "P",
+      "label": "Payment"
+    },
+    {
+      "id": "O",
+      "label": "Order"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "alt",
+      "branches": [
+        {
+          "label": "Payment FAILED và là attempt mới nhất · tiếp",
+          "steps": [
+            {
+              "kind": "alt",
+              "branches": [
+                {
+                  "label": "Đơn còn PENDING / PAYMENT_FAILED, payment_id không cũ hơn",
+                  "steps": [
+                    {
+                      "kind": "message",
+                      "from": "O",
+                      "to": "P",
+                      "text": "GET /internal/payments/\n{order_id}/current",
+                      "style": "call"
+                    },
+                    {
+                      "kind": "message",
+                      "from": "P",
+                      "to": "O",
+                      "text": "payment_id, status hiện hành",
+                      "style": "return"
+                    },
+                    {
+                      "kind": "message",
+                      "from": "O",
+                      "to": "O",
+                      "text": "Chỉ khi đúng id và FAILED:\nđổi PAYMENT_FAILED, COMMIT",
+                      "style": "call"
+                    }
+                  ]
+                },
+                {
+                  "label": "Đơn không còn nhận FAILED hoặc payment_id đã cũ",
+                  "steps": [
+                    {
+                      "kind": "message",
+                      "from": "O",
+                      "to": "O",
+                      "text": "Bỏ qua; không đổi đơn",
+                      "style": "call"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": "message",
+              "from": "O",
+              "to": "P",
+              "text": "200 · updated hoặc ignored",
+              "style": "return"
+            }
+          ]
+        },
+        {
+          "label": "Payment đã SUCCEEDED trước khi nhận expired · còn tiếp",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "O",
+              "text": "PATCH payment-status\nSUCCEEDED + payment_id",
+              "style": "call"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "services/payment/app/services/payments.py:handle_webhook,current_payment_status",
+    "services/order/app/services/orders.py:apply_payment_status",
+    "services/payment/app/clients/order.py:OrderClient.report_payment",
+    "services/order/tests/test_reliability.py:test_old_failed_callback_does_not_change_new_pending_order",
+    "services/payment/tests/test_reliability.py:test_old_failed_callback_retry_not_forwarded_after_new_attempt"
+  ]
+}

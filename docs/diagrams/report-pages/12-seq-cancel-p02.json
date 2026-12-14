@@ -1,0 +1,108 @@
+{
+  "id": "12-seq-cancel",
+  "title": "12 · Hủy đơn PENDING · Phần 2/2",
+  "subtitle": "Tiếp phần 1 · hết sơ đồ. Các nhánh alt chọn theo điều kiện; không thực hiện tuần tự mọi nhánh.",
+  "participants": [
+    {
+      "id": "C",
+      "label": "Customer"
+    },
+    {
+      "id": "G",
+      "label": "Gateway"
+    },
+    {
+      "id": "O",
+      "label": "Order"
+    },
+    {
+      "id": "P",
+      "label": "Payment"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "alt",
+      "branches": [
+        {
+          "label": "Payment xác nhận an toàn · tiếp",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "G",
+              "to": "C",
+              "text": "200 · Đã hủy đơn",
+              "style": "return"
+            }
+          ]
+        },
+        {
+          "label": "Payment phát hiện đã thu tiền",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "O",
+              "text": "409 PAYMENT_ALREADY_COMPLETED",
+              "style": "return"
+            },
+            {
+              "kind": "message",
+              "from": "O",
+              "to": "G",
+              "text": "409 · Không hủy Order",
+              "style": "return"
+            },
+            {
+              "kind": "message",
+              "from": "G",
+              "to": "C",
+              "text": "409 · Yêu cầu bị từ chối",
+              "style": "return"
+            }
+          ]
+        },
+        {
+          "label": "Payment lỗi hoặc kết quả chưa rõ",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "O",
+              "text": "502 / 503 hoặc lỗi kết nối",
+              "style": "return"
+            },
+            {
+              "kind": "message",
+              "from": "O",
+              "to": "G",
+              "text": "502 / 503 · Không hủy Order",
+              "style": "return"
+            },
+            {
+              "kind": "message",
+              "from": "G",
+              "to": "C",
+              "text": "Thất bại · Có thể thử lại",
+              "style": "return"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "text": "Chỉ customer sở hữu đơn được hủy: sai role 403; không phải chủ đơn 404; đơn không PENDING 409. Các nhánh này dừng trước khi gọi Payment."
+    },
+    {
+      "kind": "note",
+      "text": "Nếu phản hồi Payment bị mất sau khi đã ghi dấu hủy, gọi lại /cancel có thể hoàn tất. Dấu hủy chặn yêu cầu tạo checkout đến muộn."
+    }
+  ],
+  "sources": [
+    "services/order/app/routers/public.py:cancel_order",
+    "services/order/app/services/orders.py:cancel_order",
+    "services/order/app/clients/payment.py:PaymentClient.expire",
+    "services/payment/app/services/payments.py:expire_for_order"
+  ]
+}

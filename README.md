@@ -1,10 +1,53 @@
 # Online Food Ordering System
 
-> Bản sửa độ tin cậy thanh toán: xem [FIXES.md](FIXES.md) trước khi nâng cấp database đang có dữ liệu.
-
 Trạng thái: **đủ 4 chức năng nghiệp vụ cốt lõi** (Restaurant & Menu, Order, Payment qua Stripe Test Mode, Delivery) và luồng
 end-to-end: đặt đơn, thanh toán, `PAID`, tạo shipment, giao hàng, `COMPLETED`.
 5 service FastAPI, 5 PostgreSQL riêng, API Gateway, Prometheus, Grafana (dashboard dựng sẵn) và ngrok (tùy chọn). Đặc tả đầy đủ nằm trong tài liệu thiết kế của dự án.
+
+## Thành viên và phân công công việc
+
+### Danh sách thành viên
+
+| STT | Mã số sinh viên | Họ và tên | Phạm vi phụ trách chính |
+|---|---|---|---|
+| 1 | 52400099 | Phan Công Huân | Đơn hàng, thanh toán và tích hợp Stripe |
+| 2 | 52400097 | Võ Minh Tân | API Gateway, xác thực, bảo mật và triển khai |
+| 3 | 52400222 | Võ Nguyễn Uyển Nhi | Nhà hàng, thực đơn, giao hàng và giám sát |
+
+Mục tiêu phân công là cân bằng khối lượng theo độ phức tạp của từng cụm chức năng và phần việc tài liệu tương ứng.
+Mỗi thành viên phụ trách thiết kế, hiện thực, kiểm thử, sơ đồ và nội dung báo cáo cho phạm vi của mình;
+các luồng liên service được phối hợp kiểm tra chung. Bảng dưới mô tả trách nhiệm được phân công, không phải thống kê tỷ lệ đóng góp đã hoàn thành.
+
+### Bảng phân công project
+
+| Hạng mục | Phan Công Huân | Võ Minh Tân | Võ Nguyễn Uyển Nhi |
+|---|---|---|---|
+| **Phân tích nghiệp vụ và thiết kế** | Quy tắc tạo, hủy, thanh toán lại đơn; tính tiền và vòng đời Order, Payment. | Kiến trúc tổng thể; trách nhiệm Gateway; tác nhân, quyền truy cập và ranh giới giao tiếp nội bộ. | Phạm vi nhà hàng, thực đơn, giao hàng; ca sử dụng và nhu cầu giám sát hệ thống. |
+| **Phát triển service** | `services/order/`, `services/payment/`: quản lý đơn, dữ liệu món tại thời điểm đặt, Stripe Checkout và xử lý webhook. | `gateway/`, `services/auth/`: định tuyến, đăng ký, đăng nhập, JWT, phân quyền và bảo vệ API. | `services/restaurant/`, `services/delivery/`: quản lý nhà hàng, món ăn, báo giá ship, shipment và lịch sử giao hàng. |
+| **Dữ liệu và tích hợp** | Dữ liệu Order/Payment; chống xử lý lặp; đồng bộ thanh toán với đơn hàng; phối hợp luồng tạo shipment. | Dữ liệu Auth; xác minh JWT tại Gateway; chuyển tiếp danh tính và khóa nội bộ; cấu hình kết nối giữa các service. | Dữ liệu Restaurant/Delivery; API tra cứu món, báo giá ship; tạo shipment và đồng bộ trạng thái giao hàng với Order. |
+| **Cấu hình, triển khai và giám sát** | Cấu hình Stripe Test Mode, Checkout và webhook; phối hợp kiểm tra callback qua địa chỉ công khai. | Dockerfile, Docker Compose, biến môi trường, healthcheck và ngrok; hướng dẫn khởi chạy hệ thống. | Cấu hình Prometheus, Grafana, dashboard và rule `ServiceDown`; kiểm tra metrics và trạng thái các target. |
+| **Kiểm thử và xử lý lỗi** | Test Order/Payment; chủ trì phase 4–5; kiểm thử yêu cầu lặp, xử lý đồng thời và các lỗi trong luồng thanh toán. | Test Gateway/Auth; chủ trì phase 1–2; kiểm thử xác thực, phân quyền, truy cập nội bộ và cấu hình triển khai. | Test Restaurant/Delivery; chủ trì phase 3 và 6; kiểm thử quy tắc món ăn, phí ship, chuyển trạng thái và giám sát. |
+| **Sơ đồ thiết kế** | ERD, trạng thái và sơ đồ tuần tự cho Order/Payment; luồng tạo đơn, thanh toán, hủy và thanh toán lại. | Sơ đồ kiến trúc, thành phần, triển khai và xác thực; phần dữ liệu Auth. | Use Case; ERD Restaurant/Delivery; trạng thái Shipment và luồng giao hàng. |
+| **Tài liệu API và hướng dẫn** | OpenAPI, ví dụ request/response và phần README cho Order/Payment. | OpenAPI Gateway/Auth; hướng dẫn cài đặt, xác thực và triển khai trong README. | OpenAPI Restaurant/Delivery; hướng dẫn nghiệp vụ giao hàng và giám sát trong README. |
+
+Phân công phase thể hiện người chủ trì. Khi một bài kiểm tra đi qua nhiều service, các thành viên phụ trách service liên quan cùng kiểm tra và xử lý lỗi.
+
+### Bảng phân công báo cáo
+
+| Nội dung | Thành viên chủ trì | Phân công cụ thể |
+|---|---|---|
+| **Chương 1 — Tổng quan và yêu cầu hệ thống** | Võ Nguyễn Uyển Nhi | Nhi tổng hợp bối cảnh, mục tiêu, phạm vi và Use Case; Huân bổ sung yêu cầu đơn hàng/thanh toán; Tân bổ sung yêu cầu chất lượng và quyền truy cập. |
+| **Chương 2 — Kiến trúc và giao tiếp dịch vụ** | Võ Minh Tân | Tân tổng hợp kiến trúc, cấu trúc phần mềm, giao tiếp và bảo mật; Huân và Nhi bổ sung các lời gọi và cách xử lý lỗi của service phụ trách. |
+| **Chương 3 — Thiết kế dữ liệu và trạng thái** | Cả ba thành viên | Huân viết Order/Payment; Tân viết Auth và nguyên tắc tổ chức dữ liệu; Nhi viết Restaurant/Delivery. Mỗi người phụ trách ERD và mô tả trạng thái tương ứng. |
+| **Chương 4 — Chức năng và xử lý nghiệp vụ** | Cả ba thành viên | Tân viết tổ chức API và quyền sử dụng; Huân viết tạo đơn, tính tiền, thanh toán, webhook và hủy đơn; Nhi viết giao hàng, theo dõi đơn và phối hợp kiểm tra dữ liệu thực đơn. |
+| **Chương 5 — Triển khai, giám sát và đánh giá** | Cả ba thành viên | Tân viết mô hình triển khai; Nhi viết giám sát; Huân tổng hợp luồng kiểm thử đặt hàng–thanh toán. Mỗi người cung cấp và giải thích kết quả kiểm thử trong phạm vi phụ trách. |
+| **Chương 6 — Kết luận; hoàn thiện tài liệu** | Cả ba thành viên | Cùng tổng hợp kết quả, giới hạn của hệ thống và tài liệu tham khảo; mỗi người rà soát nội dung, hình, bảng và định dạng phần mình. Cả nhóm kiểm tra tính nhất quán giữa báo cáo, sơ đồ, API và mã nguồn. |
+
+### Phối hợp và rà soát chung
+
+- **Rà soát chéo:** Huân rà soát phần của Tân; Tân rà soát phần của Nhi; Nhi rà soát phần của Huân. Các vấn đề liên service được trao đổi giữa những người phụ trách.
+- **Tích hợp hệ thống:** cả ba cùng kiểm tra luồng đặt món, thanh toán, tạo shipment, giao hàng và hoàn tất đơn; đồng thời đối chiếu kết quả với dashboard.
+- **Báo cáo và trình bày:** thống nhất một mẫu trình bày; mỗi thành viên hoàn thiện nội dung, sơ đồ và slide cho phần mình phụ trách, đồng thời cùng rà soát báo cáo và tham gia demo, hỏi đáp.
 
 ## Cấu trúc
 

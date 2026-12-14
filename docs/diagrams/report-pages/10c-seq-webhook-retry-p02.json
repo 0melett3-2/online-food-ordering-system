@@ -1,0 +1,79 @@
+{
+  "id": "10c-seq-webhook-retry",
+  "title": "10c · Nhận lại hoặc bỏ qua webhook · Phần 2/2",
+  "subtitle": "Tiếp phần 1 · hết sơ đồ. Các nhánh alt chọn theo điều kiện; không thực hiện tuần tự mọi nhánh.",
+  "participants": [
+    {
+      "id": "S",
+      "label": "Stripe"
+    },
+    {
+      "id": "P",
+      "label": "Payment"
+    },
+    {
+      "id": "O",
+      "label": "Order"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "alt",
+      "branches": [
+        {
+          "label": "Event đã lưu nhưng processed=false; cần báo Order",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "P",
+              "text": "Khóa, đọc lại attempt/event; COMMIT trước callback",
+              "style": "call"
+            },
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "O",
+              "text": "PATCH payment-status\nstatus, payment_id",
+              "style": "call"
+            },
+            {
+              "kind": "message",
+              "from": "O",
+              "to": "P",
+              "text": "200 · updated / ignored",
+              "style": "return"
+            },
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "P",
+              "text": "Đánh dấu processed=true; COMMIT",
+              "style": "call"
+            },
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "S",
+              "text": "200 processed",
+              "style": "return"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "text": "Nhánh cuối minh họa Order đã hoạt động lại. Nếu vẫn lỗi → 500, processed vẫn false.\nEvent mới theo luồng 10 hoặc 11b; session/amount mismatch trả 500 và không xử lý tiếp."
+    },
+    {
+      "kind": "note",
+      "text": "Có thể gọi callback hơn một lần. Khóa dòng và kiểm tra trạng thái ở Order\nngăn tác động lặp; hệ thống không tuyên bố xử lý exactly-once."
+    }
+  ],
+  "sources": [
+    "services/payment/app/services/payments.py:handle_webhook",
+    "services/payment/app/clients/order.py:OrderClient.report_payment",
+    "services/order/app/services/orders.py:apply_payment_status"
+  ]
+}

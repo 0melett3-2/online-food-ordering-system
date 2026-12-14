@@ -1,0 +1,101 @@
+{
+  "id": "13-seq-delivery",
+  "title": "13 · Cập nhật và đồng bộ trạng thái giao hàng · Phần 2/4",
+  "subtitle": "Tiếp phần 1 · còn tiếp phần 3. Các nhánh alt chọn theo điều kiện; không thực hiện tuần tự mọi nhánh.",
+  "participants": [
+    {
+      "id": "A",
+      "label": "Admin"
+    },
+    {
+      "id": "G",
+      "label": "Gateway"
+    },
+    {
+      "id": "D",
+      "label": "Delivery"
+    },
+    {
+      "id": "O",
+      "label": "Order"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "alt",
+      "branches": [
+        {
+          "label": "Nhảy bước, đi lùi hoặc lặp CREATED / PICKING_UP · tiếp",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "G",
+              "to": "A",
+              "text": "409 · Dừng nhánh",
+              "style": "return"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "group",
+      "label": "Chỉ với yêu cầu được chấp nhận · còn tiếp",
+      "steps": [
+        {
+          "kind": "alt",
+          "branches": [
+            {
+              "label": "Shipment = PICKING_UP",
+              "steps": [
+                {
+                  "kind": "message",
+                  "from": "D",
+                  "to": "G",
+                  "text": "200 · order_sync = NOT_REQUIRED",
+                  "style": "return"
+                }
+              ]
+            },
+            {
+              "label": "Shipment = DELIVERING / DELIVERED · còn tiếp",
+              "steps": [
+                {
+                  "kind": "message",
+                  "from": "D",
+                  "to": "O",
+                  "text": "PATCH /internal/orders/\n{order_id}/delivery-status",
+                  "style": "call"
+                },
+                {
+                  "kind": "alt",
+                  "branches": [
+                    {
+                      "label": "Callback nhận được 200 · còn tiếp",
+                      "steps": [
+                        {
+                          "kind": "message",
+                          "from": "O",
+                          "to": "O",
+                          "text": "Khóa dòng; áp dụng chuyển\ntrạng thái hợp lệ; COMMIT nếu đổi",
+                          "style": "call"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "services/delivery/app/services/shipments.py:update_status",
+    "services/delivery/app/routers/public.py:update_shipment_status",
+    "services/delivery/app/clients/order.py:OrderClient.report_delivery",
+    "services/order/app/services/orders.py:apply_delivery_status",
+    "services/delivery/tests/test_shipments.py:test_order_sync_failure_keeps_status_and_resend_retries"
+  ]
+}

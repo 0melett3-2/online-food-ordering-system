@@ -1,0 +1,99 @@
+{
+  "id": "09-seq-create-order",
+  "title": "09 · Tạo đơn hàng và yêu cầu thanh toán · Phần 2/2",
+  "subtitle": "Tiếp phần 1 · hết sơ đồ. Các nhánh alt chọn theo điều kiện; không thực hiện tuần tự mọi nhánh.",
+  "participants": [
+    {
+      "id": "C",
+      "label": "Customer\nqua Gateway"
+    },
+    {
+      "id": "O",
+      "label": "Order"
+    },
+    {
+      "id": "R",
+      "label": "Restaurant"
+    },
+    {
+      "id": "D",
+      "label": "Delivery"
+    },
+    {
+      "id": "P",
+      "label": "Payment"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "message",
+      "from": "O",
+      "to": "P",
+      "text": "POST /internal/payments\norder_id, user_id, amount",
+      "style": "call"
+    },
+    {
+      "kind": "ref",
+      "text": "Tạo hoặc dùng lại Checkout; xem 09b và 11. Không có transaction xuyên hai DB."
+    },
+    {
+      "kind": "alt",
+      "branches": [
+        {
+          "label": "Payment trả phiên hợp lệ",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "O",
+              "text": "200/201 · payment_id, checkout_url",
+              "style": "return"
+            },
+            {
+              "kind": "message",
+              "from": "O",
+              "to": "O",
+              "text": "Lưu current_payment_id; COMMIT",
+              "style": "call"
+            },
+            {
+              "kind": "message",
+              "from": "O",
+              "to": "C",
+              "text": "201 · đơn PENDING + checkout_url",
+              "style": "return"
+            }
+          ]
+        },
+        {
+          "label": "Payment không sẵn sàng / lỗi kết nối",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "O",
+              "text": "Lỗi từ Payment client",
+              "style": "return"
+            },
+            {
+              "kind": "message",
+              "from": "O",
+              "to": "C",
+              "text": "503 PAYMENT_UNAVAILABLE\norder_id; thử POST /orders/{order_id}/pay",
+              "style": "return"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "text": "Restaurant/Delivery lỗi trước COMMIT: chưa tạo đơn. Lỗi Payment sau COMMIT: đơn đã lưu.\nNhánh xung đột 409 được giữ nguyên; hình minh họa đơn mới, chưa có cập nhật đồng thời."
+    }
+  ],
+  "sources": [
+    "services/order/app/routers/public.py:create_order",
+    "services/order/app/services/orders.py:create_order,_lock_order",
+    "services/payment/app/services/payments.py:create_payment"
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "id": "10c-seq-webhook-retry",
+  "title": "10c · Nhận lại hoặc bỏ qua webhook · Phần 1/2",
+  "subtitle": "Bắt đầu · còn tiếp phần 2. Các nhánh alt chọn theo điều kiện; không thực hiện tuần tự mọi nhánh.",
+  "participants": [
+    {
+      "id": "S",
+      "label": "Stripe"
+    },
+    {
+      "id": "P",
+      "label": "Payment"
+    },
+    {
+      "id": "O",
+      "label": "Order"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "message",
+      "from": "S",
+      "to": "P",
+      "text": "POST /payments/webhook/stripe",
+      "style": "call"
+    },
+    {
+      "kind": "message",
+      "from": "P",
+      "to": "P",
+      "text": "Xác minh chữ ký trên raw body; đọc loại sự kiện",
+      "style": "call"
+    },
+    {
+      "kind": "alt",
+      "branches": [
+        {
+          "label": "Sai / thiếu chữ ký",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "S",
+              "text": "400 INVALID_SIGNATURE",
+              "style": "return"
+            }
+          ]
+        },
+        {
+          "label": "Loại không xử lý hoặc completed chưa paid",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "S",
+              "text": "200 ignored",
+              "style": "return"
+            }
+          ]
+        },
+        {
+          "label": "Không tìm thấy session hoặc reservation phù hợp",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "S",
+              "text": "200 unknown_session",
+              "style": "return"
+            }
+          ]
+        },
+        {
+          "label": "Sự kiện đã processed=true",
+          "steps": [
+            {
+              "kind": "message",
+              "from": "P",
+              "to": "S",
+              "text": "200 duplicate",
+              "style": "return"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "services/payment/app/services/payments.py:handle_webhook",
+    "services/payment/app/clients/order.py:OrderClient.report_payment",
+    "services/order/app/services/orders.py:apply_payment_status"
+  ]
+}
